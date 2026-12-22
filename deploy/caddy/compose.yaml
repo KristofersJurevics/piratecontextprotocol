@@ -1,7 +1,7 @@
 name: pcp
 services:
   pcp:
-    image: pcp-server:0.5.4
+    image: pcp-server:0.5.5
     container_name: pcp-server
     user: "1000:1000"
     read_only: true
@@ -15,6 +15,8 @@ services:
     environment:
       PCP_ANYTHING_ORIGINS: "${PCP_ANYTHING_ORIGINS:-}"
       PCP_DB_PATH: /data/pcp.db
+      # To use the optional local file relay, set PCP_LINK_ORIGIN to this site.
+      PCP_LINK_ORIGIN: "${PCP_LINK_ORIGIN:-https://pcp.cx}"
       PCP_PUBLIC_ORIGIN: https://pcp.example.com
       PCP_MOUNT_PREFIX: /pcp/0.4
       PCP_MOUNT_PREFIX_V05: /pcp/0.5
@@ -35,6 +37,33 @@ services:
       options:
         max-size: "5m"
         max-file: "2"
+
+  link:
+    profiles: ["link"]
+    image: pcp-server:0.5.5
+    container_name: pcp-link
+    user: "1000:1000"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 128m
+    pids_limit: 64
+    init: true
+    networks: [private]
+    # Only the internal proxy can reach this port. It replaces the IP header.
+    environment:
+      FORWARDED_ALLOW_IPS: "*"
+    logging:
+      driver: "none"
+    command: ["pcp", "link", "relay", "--host", "0.0.0.0", "--port", "8790", "--origin", "https://pcp.example.com"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8790/healthz', timeout=3).close()"]
+      interval: 20s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
 
 networks:
   outbound: {}

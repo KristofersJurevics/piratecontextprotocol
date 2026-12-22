@@ -22,6 +22,7 @@ from pcp.cockpit.links import add_link_routes
 from pcp.cockpit.status import add_status_routes
 from pcp.config import Settings
 from pcp.identifiers import generate_nonce
+from pcp.link import origin as link_origin
 from pcp.nbl.compiler import compile_program, valid_actor_label
 from pcp.nbl.registry import (
     ALL_BASIC_V05_MODULES,
@@ -250,6 +251,7 @@ def make_cockpit(
             + [op["name"] for app in apps if app["enabled"] for op in app.get("operations", [])],
             "demo": demo_keys is not None,
             "origin": cfg.public_base_origin,
+            "linkOrigin": link_origin(),
             "prefix": cfg.normalized_prefix_v05,
             "limit": cfg.max_url_bytes,
             "maxOps": cfg.max_batch_ops,

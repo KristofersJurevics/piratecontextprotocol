@@ -15,6 +15,7 @@ from pcp.applications.cli import add_commands
 from pcp.applications.cli import inputs as application_inputs
 from pcp.cockpit.account import add_admin_commands
 from pcp.config import Settings
+from pcp.link.cli import add_link_commands
 from pcp.lp import DISCOVERY, FEDERATION, validate_profile
 from pcp.nbl.compiler import valid_actor_label
 from pcp.nbl.registry import (
@@ -337,6 +338,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     add_commands(sub)
+    add_link_commands(sub)
     add_admin_commands(sub)
 
     cockpit = sub.add_parser("cockpit", help="Run the local PCP cockpit with an optional Demo Workspace")

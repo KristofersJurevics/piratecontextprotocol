@@ -37,6 +37,7 @@ Opening **Demo Workspace** starts a separate temporary Nordlicht database on fir
 - **Developer → Protocol Inspector** lists node routes and lets you search the operation registry. **Documentation** includes local examples and the agent quickstart.
 - **Settings** shows the local process configuration and limits. Copy the environment values for deployment. Saving the workspace version policy takes effect immediately on the shared database.
 - **Applications → Install application** manages locally installed packages and offers the offline Weather example. **Create application** generates a starter ZIP. Choose an application to configure its first fetch and compile a link.
+- **Applications → Share files** lets you review local text files and [share a temporary snapshot](https://pcp.cx/try/sharing.html). Use the **(?)** buttons throughout the dashboard for explanations.
 - **Applications → PCP → Anything** connects a read-only JSON endpoint, inspects the response and lets you choose which fields to share. [Open the guide](https://pcp.cx/try/anything.html).
 - **PCP → MCP** remains a roadmap placeholder.
 

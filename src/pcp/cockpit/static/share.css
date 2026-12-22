@@ -1,0 +1,25 @@
+.share-grid{grid-template-columns:1fr 1.15fr;align-items:start}
+.share-files .bar{margin:22px 0}
+.share-files #file-list{overflow:auto;max-height:330px}
+.share-files #file-list label{padding:10px 0;cursor:pointer;border-bottom:1px solid var(--faint)}
+.share-files #file-list span{overflow-wrap:anywhere;flex:1}
+.share-files #file-list small{white-space:nowrap;color:var(--dim)}
+.share-files #file-list input{flex-shrink:0}
+.share-files .share-notice{border-left:3px solid var(--accent);padding:4px 16px}
+.share-files .share-notice p{font-size:13px;margin:6px 0;color:var(--dim);overflow-wrap:anywhere}
+.share-files #snapshot{max-height:360px;overflow:auto}
+.share-files #snapshot b{display:block;font:14px var(--mono);overflow-wrap:anywhere}
+.share-files #snapshot pre{word-break:normal;max-height:none;margin:8px 0 16px}
+.share-files #start-controls{align-items:flex-end;justify-content:space-between}
+.share-files #share-remaining{font:14px var(--mono);color:var(--green)}
+.share-files #shared-url{font:13px var(--mono)}
+.share-files #share-status:empty{display:none}
+.share-files #share-status{font-size:13px;color:var(--dim)}
+.share-files #stop-share{margin-left:auto}
+.share-files .empty{padding:22px 0}
+.hint-title{min-width:0}
+.hint-title .hint{display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;border:1px solid var(--line);border-radius:50%;width:19px;height:19px;color:var(--dim);background:var(--bg);font:700 12px/1 Inter,Arial,sans-serif;cursor:help;letter-spacing:0;margin-left:7px;position:relative}
+.hint:before{content:"?"}
+.hint-title .hint:hover,.hint-title .hint[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.pcp-explanation{position:fixed;z-index:1000;width:min(295px,calc(100vw - 20px));max-height:38vh;overflow:auto;padding:13px 15px;border-radius:10px;background:var(--ink);color:var(--paper);font:400 14px/1.5 Inter,Arial,sans-serif;box-shadow:0 6px 24px #0003;letter-spacing:0;text-align:left;overflow-wrap:anywhere}
+@media(max-width:860px){.share-grid{grid-template-columns:minmax(0,1fr)}.hint-title .hint{width:22px;height:22px}.share-files #stop-share{margin-left:0}}

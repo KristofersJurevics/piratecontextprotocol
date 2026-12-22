@@ -21,6 +21,7 @@ from starlette.responses import (
 
 from pcp.cockpit import STATIC, make_cockpit
 from pcp.cockpit.account import ADMIN_PATH, REMEMBER_TTL, Owner
+from pcp.link import origin as link_origin
 
 COOKIE = "pcp_admin"
 ASSETS = ADMIN_PATH + "/_assets/"
@@ -69,6 +70,11 @@ async def read_body(request, limit: int):
 class WebAdmin:
     def __init__(self, cfg, store):
         self.cfg = cfg
+        self.headers = dict(HEADERS)
+        csp = HEADERS["Content-Security-Policy"]
+        self.headers["Content-Security-Policy"] = csp.replace(
+            "connect-src 'self'", "connect-src 'self' ws" + link_origin()[4:] + "/link/files/v1"
+        )
         self.owner = Owner(store.db_path, store.clock)
         self.cockpit = make_cockpit(cfg, store, protected=True)
         self.attempts = deque()
@@ -86,7 +92,7 @@ class WebAdmin:
                     *message["headers"],
                     *[
                         (key.lower().encode(), value.encode())
-                        for key, value in HEADERS.items()
+                        for key, value in self.headers.items()
                         if key.lower().encode() not in present
                     ],
                 ]

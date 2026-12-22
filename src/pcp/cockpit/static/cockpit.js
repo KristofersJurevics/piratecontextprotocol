@@ -1,3 +1,5 @@
+import { shareFiles } from './share.js'
+import { attachHelp } from './help.js'
 import { api, adminRoot, nestedDemo, attachSession } from './session.js'
 import { applicationMenu, applicationManager } from './applications.js'
 import { server, checkStatus, diagnose, tools } from './server.js'
@@ -13,6 +15,7 @@ const pages = {
   server: 'Server',
   install: 'Install application',
   anything: 'PCP → Anything',
+  share: 'Share files',
   create: 'Create application',
   links: 'Links & Access',
   grants: 'Grants',
@@ -35,6 +38,8 @@ $('#settings').innerHTML = icon('gear', 19)
 $('#leave-demo').hidden = !nestedDemo
 $('#leave-demo').href = adminRoot + '/#server'
 attachSession(failure)
+attachHelp()
+let stopShare
 function closeMenus(except) {
   for (const menu of menus) {
     if (menu === except) continue
@@ -360,12 +365,14 @@ const pageTitle = () => (appPage() ? activeApp()?.name || 'Application' : pages[
 function renderMast() {
   const demo = tab() === demoTab
   const home = tab() === 'server'
-  $('.context').hidden = home || ['docs', 'inspector', 'install', 'create', 'anything'].includes(tab())
+  $('.context').hidden =
+    home || ['docs', 'inspector', 'install', 'create', 'anything', 'share'].includes(tab())
   $('#eyeline').textContent = demo
     ? 'Multi-Agent Workspace'
-    : appPage() || ['install', 'create', 'anything'].includes(tab())
+    : appPage() || ['install', 'create', 'anything', 'share'].includes(tab())
       ? 'Application Interface 0.1'
       : 'PCP 0.5  /  NBL 0.1'
+  if (tab() === 'share') $('#eyeline').textContent = 'PCP Link · Text files'
   $('#page-title-main').textContent = demo
     ? 'Demo Workspace'
     : home
@@ -397,6 +404,10 @@ function renderMast() {
 
 function render() {
   pageVersion++
+  if (stopShare && tab() !== 'share') {
+    stopShare()
+    stopShare = null
+  }
   const demo = tab() === demoTab
   if (demo && !state.demo) {
     location.replace(adminRoot + '/demo/#demo-workspace')
@@ -421,7 +432,7 @@ function render() {
   applicationMenu(state.applications || [], tab(), esc, icon)
   $('#apps-toggle').classList.toggle(
     'active',
-    demo || appPage() || ['install', 'create', 'anything'].includes(tab()),
+    demo || appPage() || ['install', 'create', 'anything', 'share'].includes(tab()),
   )
   $('#dev-toggle').classList.toggle('active', developerPages.includes(tab()))
   document.title = `${demo ? 'Demo Workspace' : pageTitle()} · Pirate Context Protocol`
@@ -435,6 +446,10 @@ function render() {
   }
   if (['settings', 'docs', 'inspector'].includes(tab())) {
     tools(nodeContext(), tab()).catch(failure)
+    return
+  }
+  if (tab() === 'share') {
+    if (!stopShare) stopShare = shareFiles(view, state.linkOrigin)
     return
   }
   if (tab() === 'anything') {

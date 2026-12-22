@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.5
+
+- Share a reviewed, read-only snapshot of selected text files through PCP Link in the browser or with `pcp link share`. Run the optional relay with `pcp link relay`.
+- Open the dashboard’s **(?)** explanations by mouse, keyboard or touch.
+
 ## 0.5.4
 
 First GitHub release of **PCP Reference Server & Application Host**.

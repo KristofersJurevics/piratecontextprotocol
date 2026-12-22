@@ -40,6 +40,10 @@ Open `http://127.0.0.1:8765/` in your browser. The [owner guide](docs/deployment
 
 </details>
 
+### Share files from your device
+
+[Open PCP Link](https://pcp.cx/share) or choose **Applications → Share files** in the dashboard. Review the selected text and copy a read-only link for your agent. Keep the tab open. The relay sees the files on request and the link expires within ten minutes. [How sharing works](https://pcp.cx/try/sharing.html).
+
 ### Connect your own API
 
 Open `pcp cockpit` and choose **Applications → PCP → Anything**. Enter a read-only JSON endpoint and pick the fields an agent may see. The server turns your selection into a PCP application and opens the link builder. [Connect your first endpoint](docs/applications/anything.md).
@@ -74,7 +78,7 @@ The owner decides what a link permits and can revoke it at any time. The agent o
 | State | A versioned workspace persists across requests | [Stateless requests](https://modelcontextprotocol.io/specification/2026-07-28/basic#statelessness) can reference stored application state by ID |
 | Writes | Atomic local batches, dry runs, version checks and receipts for retries | Each tool defines its transaction and retry guarantees |
 
-Based on [PCP 0.5 Revision 4](https://pcp.cx/try/spec.html) with server 0.5.4 and the [MCP specification of 28 July 2026](https://modelcontextprotocol.io/specification/2026-07-28).
+Based on [PCP 0.5 Revision 4](https://pcp.cx/try/spec.html) with server 0.5.5 and the [MCP specification of 28 July 2026](https://modelcontextprotocol.io/specification/2026-07-28).
 
 ### Can PCP act as “ngrok for MCP”?
 
@@ -82,7 +86,7 @@ The proposed [PCP Link relay](https://pcp.cx/try/link.html) would give a web age
 
 The bridge would translate approved operations and keep MCP credentials local. The link would give no direct access to the MCP endpoint.
 
-**PCP Link 0.1 is a proposal.** It uses the PCP 0.4 binding. The 0.5.4 reference server does not include the bridge.
+The file relay ships today. The **MCP bridge** remains a proposal.
 
 [![The internet is our API.](assets/PCP-API-Section.png)](https://pcp.cx/#manifesto)
 
@@ -93,7 +97,7 @@ We built Pirate Context Protocol on the web so you can choose which data and act
 ## Implementation status
 
 [![Server release v0.5.4](assets/release.svg)](https://github.com/thom-heinrich/piratecontextprotocol/releases/tag/v0.5.4)
-[![Download the Python wheel](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.4-py3-none-any.whl)
+[![Download the Python wheel](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.5-py3-none-any.whl)
 
 The **PCP Reference Server & Application Host** supports PCP 0.5 Basic, the full [NBL 0.1 standard library](https://pcp.cx/try/nbl.html) and PCP 0.4 compatibility. The [application interface](docs/applications/application-interface.md) lets you add operations with a YAML manifest and a Python handler.
 

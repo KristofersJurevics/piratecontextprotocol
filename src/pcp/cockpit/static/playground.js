@@ -50,7 +50,7 @@ export function playground(ctx) {
         <span id="policy" class="tag">Policy · ${current.policy}</span></div>
         <div id="operation-form" class="flow" hidden></div>
         <label>Batch program<textarea id="program" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
-        <div class="tools">${btn('Dry run', 'dry', 'dry')}${btn('Short URL', 'short', 'link')}${btn('Execute', 'execute', 'play', 'hot')}</div>
+        <div class="tools"><span class="section-caption">Run options</span>${btn('Dry run', 'dry', 'dry')}${btn('Short URL', 'short', 'link')}${btn('Execute', 'execute', 'play', 'hot')}</div>
         <div id="connect"></div>
       </div>
     </article>

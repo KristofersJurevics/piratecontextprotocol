@@ -11,3 +11,14 @@
 			}
 		}
 	}
+
+	# Optional file relay. Uncomment with the link Compose profile.
+	# @fileRelay path /0.4 /0.4/* /link/files/v1
+	# log_skip @fileRelay
+	# handle @fileRelay {
+	#     reverse_proxy pcp-link:8790 {
+	#         header_up -Cookie
+	#         header_up -Authorization
+	#         header_up X-Forwarded-For {remote_host}
+	#     }
+	# }
