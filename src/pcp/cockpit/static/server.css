@@ -246,3 +246,11 @@
 .mcp-examples label{min-width:0}
 .mcp-examples button{min-height:40px;color:var(--accent)}
 @media(max-width:1090px){.mcp-examples{grid-template-columns:minmax(0,1fr);justify-items:start;gap:4px}.mcp-examples label{width:100%}}
+
+#abuse-inbox.has-reports{font-weight:bold;color:var(--accent)}
+.report-list .bar{margin:18px 0 24px;overflow-wrap:anywhere}
+.report-list pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
+.report-list h2{text-transform:capitalize}
+@media(min-width:861px) and (max-width:1090px){body:has(#abuse-inbox) .top{gap:10px}body:has(#abuse-inbox) #primary{gap:12px}body:has(#abuse-inbox) #connection{display:none}}
+@media(max-width:910px){body:has(#abuse-inbox) .top{flex-wrap:wrap;height:auto;gap:8px}body:has(#abuse-inbox) #primary{order:6;width:100%;margin:0;justify-content:space-between;height:40px}body:has(#abuse-inbox) .applications,body:has(#abuse-inbox) .developer{margin-left:6px}body:has(#abuse-inbox) .utilities{width:auto}body:has(#abuse-inbox) #connection{display:none}}
+@media(max-width:550px){body:has(#abuse-inbox) .utilities{width:calc(100% - 88px)}body:has(#abuse-inbox) .top{gap:0}body:has(#abuse-inbox) .developer{margin-left:auto}}

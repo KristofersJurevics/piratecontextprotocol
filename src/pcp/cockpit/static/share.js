@@ -63,7 +63,7 @@ export function shareFiles(view, origin, initialFile) {
             <button type="button" class="btn" id="copy-share">Copy link</button>
             <button type="button" class="btn danger" id="stop-share">Stop sharing</button>
           </div>
-          <div id="share-remaining"></div>
+          <div id="share-remaining"></div><a id="file-report" class="quiet" target="_blank" rel="noreferrer" hidden>Report abuse</a>
         </div>
         <p id="share-status" role="status"></p>
         <p id="share-error" role="alert" class="error"></p>
@@ -246,6 +246,15 @@ export function shareFiles(view, origin, initialFile) {
       try {
         if (typeof e.data !== 'string' || byteCount(e.data) > 4096) throw new Error()
         const m = JSON.parse(e.data)
+        if (m.t === 'blocked') {
+          finish(
+            'Access stopped by the operator. ' +
+              m.reason +
+              ' See the service’s legal notice to request review. Your legal remedies remain available.',
+            true,
+          )
+          return
+        }
         if (m.generation !== 1) throw new Error()
         if (!address.value) {
           if (m.t !== 'ready' || typeof m.cap !== 'string' || !/^[A-Za-z0-9_-]{22}$/.test(m.cap))
@@ -253,6 +262,12 @@ export function shareFiles(view, origin, initialFile) {
           expiry = Math.min(deadline, Date.parse(m.expires))
           if (!Number.isFinite(expiry) || expiry <= Date.now()) throw new Error()
           address.value = origin + '/0.4/' + m.cap
+          const report = find('file-report')
+          report.hidden = !/^F-[A-F0-9]{24}$/.test(m.reference)
+          if (!report.hidden) {
+            report.href = origin + '/report#' + m.reference
+            report.textContent = 'Report abuse · ' + m.reference
+          }
           find('start-controls').hidden = true
           find('live-share').hidden = false
           clearTimeout(timer)

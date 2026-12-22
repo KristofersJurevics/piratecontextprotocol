@@ -8,6 +8,7 @@ import json
 import re
 import time
 from collections import Counter, OrderedDict, deque
+from contextlib import asynccontextmanager, suppress
 from datetime import datetime, timezone
 from html import escape
 
@@ -21,6 +22,7 @@ from pcp.app import _apply_pcp_headers, _preview_request
 from pcp.config import Settings
 from pcp.handover import encode_handover_path, reader_ua_prefix
 from pcp.identifiers import generate_cap, generate_seed
+from pcp.moderation import BLOCK, block_request, footer, reference, secret
 from pcp.negotiate import HTML_MEDIA, negotiate_media_type
 
 from . import (
@@ -48,10 +50,14 @@ class Window:
         self.seconds = seconds
         self.hits = OrderedDict()
 
-    def admit(self, source):
+    def prune(self):
         now = time.monotonic()
         while self.hits and next(iter(self.hits.values()))[-1] <= now - self.seconds:
             self.hits.popitem(last=False)
+
+    def admit(self, source):
+        self.prune()
+        now = time.monotonic()
         if source not in self.hits and len(self.hits) >= 4096:
             return False
         times = self.hits.setdefault(source, deque())
@@ -68,6 +74,7 @@ class Share:
     def __init__(self, ws, ttl):
         self.ws = ws
         self.cap = generate_cap()
+        self.reference = None
         self.deadline = time.monotonic() + ttl
         self.expires = datetime.fromtimestamp(time.time() + ttl, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         self.sequence = 0
@@ -193,15 +200,16 @@ def render(share, doc, media, reader, host):
             controls.append(f'<a href="{host}{path}">{label}</a>')
         else:
             controls.append(f"{label} <{host}{path}>")
+    extra = footer(host, share.reference, media == HTML_MEDIA) if share.reference else ""
     if media == HTML_MEDIA:
         items = "".join(f"<li>{link}</li>" for link in controls)
         return (
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
             f"<title>{heading}</title></head><body><main><article><h1>{heading}</h1>"
-            f"<pre>{escape(data)}</pre><ul>{items}</ul></article></main></body></html>"
+            f"<pre>{escape(data)}</pre><ul>{items}</ul></article></main>{extra}</body></html>"
         )
     fence = "~" * (3 + max((len(run) for run in re.findall("~+", data)), default=0))
-    return f"# {heading}\n\n{fence}text\n{data}\n{fence}\n\n" + "".join(f"- {c}\n" for c in controls)
+    return f"# {heading}\n\n{fence}text\n{data}\n{fence}\n\n" + "".join(f"- {c}\n" for c in controls) + extra
 
 
 def gateway(public_origin=None):
@@ -211,6 +219,7 @@ def gateway(public_origin=None):
     host = origin(public_origin)
     cfg = Settings(db_path=Path(":memory:"), x_robots_tag="noindex, nofollow, noarchive")
     active = {}
+    block_key = secret("PCP_BLOCK_KEY")
     peers = Counter()
     registrations = Window(12, 60)
     requests = Window(60, 2)
@@ -244,10 +253,15 @@ def gateway(public_origin=None):
             ):
                 raise ValueError
             share = Share(ws, ttl)
+            if block_key:
+                share.reference = reference("F")
             if share.cap in active:
                 raise ValueError
             active[share.cap] = share
-            await ws.send_json(dict(t="ready", cap=share.cap, generation=1, expires=share.expires))
+            ready = dict(t="ready", cap=share.cap, generation=1, expires=share.expires)
+            if sender and share.reference:
+                ready["reference"] = share.reference
+            await ws.send_json(ready)
             frames = Window(40, 2)
             while share.live():
                 msg = await asyncio.wait_for(receive(ws, 65536), share.deadline - time.monotonic())
@@ -332,15 +346,49 @@ def gateway(public_origin=None):
                 return answer(404)
         return answer(200, render(share, doc, media, reader_ua_prefix(ua), host), media)
 
+    async def remove(ref, reason):
+        share = next((s for s in active.values() if s.reference == ref and s.live()), None)
+        if not share:
+            return False
+        active.pop(share.cap, None)
+        share.stop()
+        with suppress(WebSocketDisconnect, RuntimeError, OSError, TimeoutError):
+            async with asyncio.timeout(1):
+                async with share.writer:
+                    await share.ws.send_json(dict(t="blocked", reason=reason))
+                    await share.ws.close(code=1008)
+        return True
+
+    async def block(request):
+        return await block_request(request, block_key, remove)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        async def purge():
+            while True:
+                await asyncio.sleep(10)
+                requests.prune()
+                registrations.prune()
+
+        task = asyncio.create_task(purge())
+        try:
+            yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
     async def health(_):
         return Response("ok\n", media_type="text/plain")
 
     app = Starlette(
+        lifespan=lifespan,
         routes=[
+            Route(BLOCK, block, methods=["POST"]),
             WebSocketRoute(CONNECT, connect),
             Route("/healthz", health),
             Route("/{rest:path}", serve, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]),
-        ]
+        ],
     )
     app.router.redirect_slashes = False
     return app

@@ -269,3 +269,29 @@ def test_mcp_catalog_is_an_owner_action(admin):
     assert c.get(url).status_code == 405
     assert c.post(ROOT + "demo/_cockpit/apps/mcp", headers=headers, data=data).status_code == 404
     assert c.post(url, data=data, headers=headers).json()["tools"][0]["name"] == "get_stock"
+
+
+def test_report_inbox_requires_admin_and_csrf(tmp_path, monkeypatch):
+    key = tmp_path / "key"
+    key.write_text("k" * 64)
+    monkeypatch.setenv("PCP_REVIEW_KEY", str(key))
+    cfg = Settings(db_path=tmp_path / "db", public_base_origin=ORIGIN)
+    password = secrets.token_urlsafe(24)
+    Owner(cfg.db_path).set_password(password, username="owner")
+
+    def review(host, port, path, secret, data):
+        assert (host, port, path, secret) == ("pcp-reports", 8792, "/_review", key.read_text())
+        assert data == {"action": "count"}
+        return 200, {"open": 2}
+
+    monkeypatch.setattr("pcp.cockpit.admin.internal", review)
+    with TestClient(create_app(cfg), base_url=ORIGIN) as c:
+
+        def inbox(headers):
+            return c.post(ROOT + "reports", headers=headers, json={"action": "count"})
+
+        assert inbox(HEADERS).status_code == 401
+        headers, _ = sign_in(c, password)
+        assert "pcp-moderation" in c.get(ROOT).text
+        assert inbox(HEADERS).status_code == 403
+        assert inbox(headers).json() == {"open": 2}

@@ -157,3 +157,21 @@ def test_relay_origin_restrictions():
         with pytest.raises(ValueError):
             origin(value)
     assert origin("http://127.0.0.1:8790/") == "http://127.0.0.1:8790"
+
+
+def test_moderation_closes_one_share(tmp_path, monkeypatch):
+    key = tmp_path / "key"
+    key.write_text("k" * 64)
+    monkeypatch.setenv("PCP_BLOCK_KEY", str(key))
+    with TestClient(gateway(HOST), base_url=HOST) as c, channel(c) as ws, channel(c) as peer:
+        other = start(peer)
+        ws.send_json({"t": "open", "resume": False, "ttl": 300})
+        ready = ws.receive_json()
+        ref = ready["reference"]
+        entry = "/0.4/" + ready["cap"] + "/help"
+        assert ref.startswith("F-") and HOST + "/report#" + ref in c.get(entry).text
+        data = {"reference": ref, "reason": "Example rule"}
+        assert c.post("/_block", json=data).status_code == 404
+        assert c.post("/_block", json=data, headers={"X-PCP-Internal": key.read_text()}).json()["blocked"]
+        assert ws.receive_json() == dict(t="blocked", reason=data["reason"])
+        assert c.get(entry).status_code == 404 and c.get(other + "/help").status_code == 200

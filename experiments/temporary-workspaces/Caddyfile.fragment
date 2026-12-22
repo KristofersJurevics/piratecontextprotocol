@@ -6,6 +6,7 @@ handle @pcpTrial {
     reverse_proxy pcp-spaces:8791 {
         header_up -Cookie
         header_up -Authorization
+        header_up -X-PCP-Internal
         header_up X-Forwarded-For {remote_host}
     }
 }

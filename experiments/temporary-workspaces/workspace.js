@@ -68,6 +68,16 @@
       redirect: 'error',
       signal: AbortSignal.timeout(9000),
     })
+    if (response.status === 410 && room) {
+      const data = await response.json()
+      if (active === room)
+        erase(
+          'Access stopped by the operator. ' +
+            data.reason +
+            ' You can request a review at /impressum. Your legal remedies remain available.',
+        )
+      return
+    }
     if (response.status === 404 && room) {
       if (active === room) erase('This workspace has ended. Both links are inactive.')
       return
@@ -137,6 +147,9 @@
     )
       return
     active = room
+    const ref = /^W-[A-F0-9]{24}$/.test(room.reference) ? room.reference : ''
+    get('space-report').href = '/report#' + ref
+    get('space-reference').textContent = ref ? 'Report ID · ' + ref : ''
     get('start-space').hidden = true
     get('space-live').hidden = false
     retry = null
@@ -166,7 +179,12 @@
     button.disabled = true
     try {
       const state = await owner('new')
-      const room = { owner: state.owner, links: state.links, until: Date.now() + state.ttl * 1000 }
+      const room = {
+        owner: state.owner,
+        reference: state.reference,
+        links: state.links,
+        until: Date.now() + state.ttl * 1000,
+      }
       restore(room)
       if (!active) throw Error('Could not open the new workspace.')
       try {

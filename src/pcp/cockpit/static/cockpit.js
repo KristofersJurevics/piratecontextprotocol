@@ -1,3 +1,4 @@
+import { enabled as moderation, watchReports, showReports } from './reports.js'
 import { mcp } from './mcp.js'
 import { shareFiles } from './share.js'
 import { attachHelp } from './help.js'
@@ -27,6 +28,7 @@ const pages = {
   docs: 'Documentation',
   settings: 'Settings',
 }
+if (moderation) pages.reports = 'Abuse reports'
 const accessPages = ['links', 'grants', 'activity']
 const developerPages = ['playground', 'inspector', 'docs']
 const demoTab = 'demo-workspace'
@@ -40,6 +42,7 @@ $('#settings').innerHTML = icon('gear', 19)
 $('#leave-demo').hidden = !nestedDemo
 $('#leave-demo').href = adminRoot + '/#server'
 attachSession(failure)
+watchReports()
 attachHelp()
 let stopShare, stopMcp, pendingFile
 function closeMenus(except) {
@@ -368,7 +371,7 @@ function renderMast() {
   const demo = tab() === demoTab
   const home = tab() === 'server'
   $('.context').hidden =
-    home || ['docs', 'inspector', 'install', 'create', 'anything', 'mcp', 'share'].includes(tab())
+    home || ['reports', 'docs', 'inspector', 'install', 'create', 'anything', 'mcp', 'share'].includes(tab())
   $('#eyeline').textContent = demo
     ? 'Multi-Agent Workspace'
     : appPage() || ['install', 'create', 'anything', 'mcp', 'share'].includes(tab())
@@ -448,6 +451,10 @@ function render() {
   $('.future').hidden = tab() !== 'server'
   if (tab() === 'server') {
     server(nodeContext())
+    return
+  }
+  if (moderation && tab() === 'reports') {
+    showReports(nodeContext())
     return
   }
   if (['settings', 'docs', 'inspector'].includes(tab())) {

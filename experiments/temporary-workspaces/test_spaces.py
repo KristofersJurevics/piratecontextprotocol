@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from time import sleep
 
+import pytest
 from server import MAX_WRITES, Pool
 from starlette.testclient import TestClient
 
@@ -125,3 +126,38 @@ def test_routes_and_resource_guards():
         for _ in range(5):
             new(c)
         assert c.post("/play/api/new", headers=HEADERS).status_code == 429
+
+
+def test_moderation_scope(tmp_path, monkeypatch):
+    pytest.importorskip("pcp.moderation", reason="optional moderation service")
+    key = tmp_path / "key"
+    key.write_text("z" * 64)
+    monkeypatch.setenv("PCP_BLOCK_KEY", str(key))
+    with TestClient(Pool(HOST)) as c:
+        a, b = new(c), new(c)
+        ref = a["reference"]
+        assert ref.startswith("W-") and b["reference"] != ref
+        read, write = a["links"]["read"], a["links"]["write"]
+        assert c.get("/play/0.5/" + ref).status_code == 404
+        assert owner(c, dict(owner=ref)).status_code == 404
+        for url in (
+            read,
+            write,
+            read + "/help",
+            action(a, "note/add/Sample"),
+            write + "/receipt/0000000000000000",
+        ):
+            for media in ("text/html", "text/markdown"):
+                r = c.get(url, headers={"Accept": media})
+                assert r.status_code == 200 and r.headers["x-pcp-report-id"] == ref
+                assert HOST + "/report#" + ref in r.text and "Report abuse" in r.text
+                assert int(r.headers["content-length"]) == len(r.content)
+        block = dict(reference=ref, reason="Example rule")
+        assert c.post("/_block", json=block).status_code == 404
+        assert c.get(read).status_code == 200
+        assert c.post("/_block", json=block, headers={"X-PCP-Internal": key.read_text()}).json() == {
+            "blocked": True
+        }
+        assert c.get(read).status_code == c.get(write).status_code == 404
+        assert owner(c, a).status_code == 410 and owner(c, a).json()["reason"] == block["reason"]
+        assert c.get(b["links"]["read"]).status_code == 200

@@ -22,6 +22,7 @@ from starlette.responses import (
 from pcp.cockpit import STATIC, make_cockpit
 from pcp.cockpit.account import ADMIN_PATH, REMEMBER_TTL, Owner
 from pcp.link import origin as link_origin
+from pcp.moderation import REVIEW, internal, payload, secret
 
 COOKIE = "pcp_admin"
 ASSETS = ADMIN_PATH + "/_assets/"
@@ -70,6 +71,7 @@ async def read_body(request, limit: int):
 class WebAdmin:
     def __init__(self, cfg, store):
         self.cfg = cfg
+        self.review_key = secret("PCP_REVIEW_KEY")
         self.headers = dict(HEADERS)
         csp = HEADERS["Content-Security-Policy"]
         self.headers["Content-Security-Policy"] = csp.replace(
@@ -157,6 +159,8 @@ class WebAdmin:
             if not session:
                 return FileResponse(STATIC / "login.html")
             html = (STATIC / "index.html").read_text("utf-8").replace("/_assets/", ASSETS)
+            if self.review_key and path == "/":
+                html = html.replace("<head>", '<head><meta name="pcp-moderation" content="enabled">')
             return HTMLResponse(
                 html.replace("<head>", f'<head><meta name="pcp-admin" content="{session.csrf}">')
             )
@@ -166,6 +170,17 @@ class WebAdmin:
             csrf = request.headers.get("x-pcp-csrf", "")
             if not csrf.isascii() or not secrets.compare_digest(csrf, session.csrf):
                 return error(403, "Reload the admin page and try again.")
+            if path == "/reports" and self.review_key:
+                try:
+                    data = await payload(request)
+                    status, body = await asyncio.to_thread(
+                        internal, "pcp-reports", 8792, REVIEW, self.review_key, data
+                    )
+                    return JSONResponse(body, status_code=status)
+                except (ValueError, RecursionError):
+                    return error(400, "Invalid report action.")
+                except OSError:
+                    return error(503, "Report inbox is unavailable.")
             if path == "/logout":
                 await asyncio.to_thread(self.owner.logout, token)
                 response = Response(status_code=204)

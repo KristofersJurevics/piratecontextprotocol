@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import os
 import re
@@ -91,6 +92,7 @@ class Space:
         self.end = clock() + ttl
         self.utc_end = int(time.time() + ttl)
         self.owner = secrets.token_urlsafe(32)
+        self.reference = "W-" + secrets.token_hex(12).upper()
         self.lock = asyncio.Lock()
         self.store = MemoryStore()
         try:
@@ -160,6 +162,12 @@ class Pool:
         self.maximum = maximum
         self.clock = clock
         self.owners = {}
+        self.notices = {}
+        self.block_key = None
+        if os.getenv("PCP_BLOCK_KEY"):
+            from pcp.moderation import secret
+
+            self.block_key = secret("PCP_BLOCK_KEY")
         self.links = {}
         self.create_limit = Window(6, 600)
         self.requests = Window(80, 10)
@@ -171,6 +179,17 @@ class Pool:
             self.links.pop(key, None)
         room.close()
 
+    async def block(self, ref, reason):
+        room = next((room for room in self.owners.values() if room.reference == ref), None)
+        if not room:
+            return False
+        async with room.lock:
+            if room.owner not in self.owners or self.clock() >= room.end:
+                return False
+            self.notices[hashlib.sha256(room.owner.encode()).digest()] = (room.end, reason)
+            self.forget(room)
+            return True
+
     def sweep(self):
         for room in list(self.owners.values()):
             if self.clock() >= room.end and not room.lock.locked():
@@ -180,6 +199,12 @@ class Pool:
         while True:
             await asyncio.sleep(1)
             self.sweep()
+            for digest, (end, _) in list(self.notices.items()):
+                if self.clock() >= end:
+                    del self.notices[digest]
+            for window in (self.create_limit, self.requests, self.global_requests):
+                if hasattr(window, "prune"):
+                    window.prune()
 
     async def __call__(self, scope, receive, send):
         if scope["type"] == "lifespan":
@@ -205,6 +230,10 @@ class Pool:
 
     async def handle(self, request, send):
         raw = request.scope.get("raw_path", b"")
+        if raw == b"/_block" and self.block_key:
+            from pcp.moderation import block_request
+
+            return await block_request(request, self.block_key, self.block)
         if raw == b"/healthz":
             return Response("ok", headers=HEADERS)
         if len(raw) + len(request.scope["query_string"]) > 2000:
@@ -238,11 +267,24 @@ class Pool:
                 self.links.update(dict.fromkeys(room.links.values(), room))
                 links = {role: f"{self.base}{MOUNT}/{cap}" for role, cap in room.links.items()}
                 return JSONResponse(
-                    dict(owner=room.owner, expires=room.utc_end, ttl=self.ttl, links=links, **room.state()),
+                    dict(
+                        owner=room.owner,
+                        reference=room.reference if self.block_key else None,
+                        expires=room.utc_end,
+                        ttl=self.ttl,
+                        links=links,
+                        **room.state(),
+                    ),
                     headers=HEADERS,
                 )
-            room = self.owners.get(request.headers.get("x-pcp-owner", ""))
+            owner = request.headers.get("x-pcp-owner", "")
+            room = self.owners.get(owner)
             if not room:
+                notice = self.notices.get(hashlib.sha256(owner.encode()).digest())
+                if notice and self.clock() < notice[0]:
+                    return JSONResponse(
+                        {"error": "BLOCKED", "reason": notice[1]}, status_code=410, headers=HEADERS
+                    )
                 return error("NOT_FOUND", 404)
             async with room.lock:
                 if room.owner not in self.owners or self.clock() >= room.end:
@@ -261,6 +303,10 @@ class Pool:
         async with room.lock:
             if room.owner not in self.owners or self.clock() >= room.end:
                 return error("NOT_FOUND", 404)
+            if self.block_key and request.method == "GET":
+                from pcp.moderation import reporting_send
+
+                send = reporting_send(send, self.base, room.reference)
             await room.app(request.scope, empty_body, send)
         return None
 
