@@ -125,11 +125,11 @@ def select_field(data, path):
     return data
 
 
-def inspect_fields(data):
+def inspect_fields(data, *, limit=128):
     fields = []
 
     def visit(value, path):
-        if len(fields) >= 128 or len(path) > 12:
+        if len(fields) >= limit or len(path) > 12:
             return
         if isinstance(value, dict):
             for key, child in value.items():

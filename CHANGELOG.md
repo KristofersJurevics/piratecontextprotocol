@@ -4,6 +4,7 @@
 
 - Discover tools from a Streamable HTTP MCP server in **Applications → PCP → MCP**. Review a read, run it once and choose which result fields to share.
 - Create a temporary link or save a read-only application for the link builder. Agent requests read the snapshot without calling MCP.
+- Filter result fields, select whole groups and switch tools without reconnecting. The editor supports multiple-choice filters and text or numeric IDs.
 - Try the offline inventory example and see the dashboard in the README.
 
 ## 0.5.5

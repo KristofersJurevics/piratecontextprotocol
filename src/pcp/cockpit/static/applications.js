@@ -151,7 +151,8 @@ export function applicationFields(app, esc) {
     ${parameterFields(op, app.inputs, esc)}
     <div><p class="sub">${op.parameters.length ? 'These values set the first fetch. Agents can supply other inputs on follow-up reads.' : 'This operation takes no parameters.'}</p></div>
     <div><div class="section-caption">Returned fields <span>${esc(op.name)}</span></div>
-    <div class="tools checks">${app.fields.map((f) => `<label><input type="checkbox" checked data-field="${esc(f)}">${esc(f)}</label>`).join('')}</div></div>
+    ${app.fields.length > 1 ? '<div class="tools app-bulk"><button type="button" class="quiet" data-fields="all">Select all</button><button type="button" class="quiet" data-fields="none">Clear all</button></div>' : ''}
+    <div class="tools checks app-checks">${app.fields.map((f) => `<label><input type="checkbox" checked data-field="${esc(f)}">${esc(f)}</label>`).join('')}</div></div>
     <p class="sub">Field selection applies to every call of this operation. Other commands return their own fields.</p>
     <div class="section-title"><h3>Operations</h3><a class="quiet" href="#install">Manage apps →</a></div>
     <div>${app.operations.map((o) => `<div class="block" data-effect="${o.effect}"><code>${o.effect} ${esc(o.name)}</code><p class="sub">${esc(o.summary)}</p></div>`).join('')}</div>`

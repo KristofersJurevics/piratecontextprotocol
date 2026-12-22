@@ -13,11 +13,19 @@ Open **Applications → PCP → MCP** in the [owner dashboard](https://pcp.cx/tr
 
 **Create application** stores the selected fields, public labels and capture time alongside your PCP database. You can narrow the visible fields for each link. Revoking a grant ends access through that link. Remove the app under **Applications → Install application** to delete its saved snapshot. For a fresh result, start a new review.
 
+## Select several fields
+
+Use **Select all** or **Clear all** across all pages of the result. For a smaller selection, choose a group or filter by field name. **Select matches** and **Clear matches** affect only those fields. The counter includes checked fields outside the current filter. Check the preview before sharing.
+
+For example, in a backlog overview choose the `columns` group and search for `count` to share just the counts. Repeated names include their path, such as `columns_todo_count`. The link builder also lets you select or clear all saved fields.
+
+Choose another tool in the catalog to replace an unsaved preview. The token stays in the current form while you switch tools. **Disconnect** clears it and discards the preview. Changing the endpoint or leaving the page also clears the form.
+
 ## Connect your server
 
 Enter the full Streamable HTTP endpoint, for example `https://tools.example.org/mcp`. If the service accepts a bearer token, expand **Authentication** and paste just the token. Use a server you trust. Your PCP node receives the token and forwards it to that endpoint. The token stays out of the saved application and agent URLs. Check the returned data for secrets before sharing.
 
-**Discover tools** reads the catalog without invoking any tool. A tool must declare `readOnlyHint: true` and support ordinary text, integer or boolean inputs. Check what it actually does before approving it. The label is a statement by the MCP server. Discovery and execution each make a new connection. PCP checks the selected tool's definition again before sending a single `tools/call`. Changes to its inputs, outputs or effects require another review. There is no automatic retry after a failed call.
+**Discover tools** reads the catalog without invoking any tool. A tool must declare `readOnlyHint: true` and use supported inputs. For lists of choices, check all that apply. Leave an optional list unchecked to omit that filter. When an input accepts either a key or a number, choose **Text** for a key such as `BL-42` or **Number** for `42`. Check what it actually does before approving it. The label is a statement by the MCP server. Discovery and execution each make a new connection. PCP checks the selected tool's definition again before sending a single `tools/call`. Changes to its inputs, outputs or effects require another review. There is no automatic retry after a failed call.
 
 Public endpoints require HTTPS. For private addresses set `PCP_MCP_ORIGINS` on the dashboard process to a comma-separated list of exact origins. For a service on the same machine, an example is `PCP_MCP_ORIGINS=http://127.0.0.1:8000 pcp cockpit`. Plain HTTP is limited to explicitly enabled loopback addresses. In Docker, loopback means the running container. Redirects are rejected.
 
@@ -25,6 +33,6 @@ Public endpoints require HTTPS. For private addresses set `PCP_MCP_ORIGINS` on t
 
 - Streamable HTTP with MCP 2026-07-28 discovery or 2025-11-25 initialization. JSON and request-scoped event streams are supported. This version has no stdio launcher, interactive login or background jobs.
 - A discovery attempt allows up to 32 pages, 512 tools and 2 MiB. A read allows 256 KiB. Each operation has a 15-second deadline. A changed or incomplete catalog cannot trigger a call.
-- The editor supports up to 24 flat inputs and a subset of JSON Schema. External references, parameter headers, regular expressions and complex input types are unavailable. PCP accepts structured results and plain text. When the tool declares an output schema, the structured result must match it.
-- Up to 128 scalar results appear in the picker. Choose up to 32 for a saved application, within 32 KiB including metadata. Unsaved previews expire on the server after ten minutes.
+- The editor supports up to 24 inputs, including text, integers, booleans, fixed lists of choices and `anyOf` alternatives of distinct scalar types. External references, parameter headers, regular expressions and complex input types are unavailable. PCP accepts structured results and plain text. When the tool declares an output schema, the structured result must match it.
+- The picker shows up to 2,048 scalar fields, 128 per page. Saved applications can include all of them within 32 KiB including metadata. Unsaved previews expire on the server after ten minutes.
 - The published PCP command reads the captured result. The proposed [live MCP bridge](https://pcp.cx/try/link.html) would let agents request new operations. This adapter does not publish `call/*` or `stage/*` commands.

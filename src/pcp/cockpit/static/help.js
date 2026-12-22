@@ -7,13 +7,13 @@ const hints = {
   'bearer token':
     'A key issued by the MCP service. Enter only the key. It is sent through this PCP node to the selected service and stays out of agent links.',
   'available tools':
-    'Discovery lists the tools available to this connection. The first version supports tools labelled read only with simple inputs.',
+    'Discovery lists the tools available to this connection. Choose a read-only tool. You can switch tools here after a read. Disconnect clears the token and unsaved preview.',
   'map a tool':
     'Choose a read, set its inputs and pick the fields to keep. A saved application gives the agent a short PCP command for the result.',
   'review inputs':
     'Check the exact values before running the tool once. A read-only label is supplied by the MCP server and cannot prove what it will do.',
   'map result fields':
-    'Choose each value the agent may read. You can rename a field without changing the source. Unchecked values are omitted.',
+    'Select all includes every page. Filter by group or field name to add or clear just the matches. Fields already selected outside the filter stay selected. Check the preview before sharing.',
   'agent preview':
     'This is the saved command and its data. You can narrow the fields further when building the link.',
   'application name':

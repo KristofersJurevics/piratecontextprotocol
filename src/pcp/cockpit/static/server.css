@@ -201,3 +201,21 @@
 .mcp-builder h3{font-size:21px}
 .mcp-builder .flow>*{min-width:0}
 .mcp-builder button:focus-visible{outline-offset:-2px}
+.mcp-nav{justify-content:space-between;margin-top:12px}
+.mcp-parameter{display:grid;gap:6px;min-width:0}
+.mcp-parameter fieldset{border:0;min-width:0;margin:0;padding:0}
+.mcp-parameter legend{padding:0 0 7px;font-size:13px;font-weight:700}
+.mcp-parameter .checks{flex-wrap:wrap}
+.mcp-choice{grid-template-columns:minmax(0,1fr) 110px;align-items:end}
+.mcp-choice small{grid-column:1/-1}
+.mcp-field-bar{display:grid;gap:12px;min-width:0}
+.mcp-field-filter{display:flex;gap:10px}
+.mcp-field-filter select{flex:1;min-width:0}
+.mcp-field-filter input[type=search]{flex:1.6;min-width:0;margin:0}
+.mcp-field-bar .sub{margin-left:auto;margin-top:0;font:11px var(--mono)}
+.mcp-field-bar button{color:var(--accent)}
+#mcp-fields{max-height:40vh}
+#mcp-pager{justify-content:space-between}
+@media(max-width:540px){.mcp-field-filter{flex-direction:column}.mcp-field-bar .sub{width:100%}.mcp-builder .head{flex-wrap:wrap;gap:6px;padding:12px 0}}
+.app-bulk{margin:12px 0}
+.app-checks{max-height:34vh;overflow:auto;overflow-wrap:anywhere}

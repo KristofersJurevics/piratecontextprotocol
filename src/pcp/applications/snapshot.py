@@ -7,13 +7,15 @@ from pydantic import BaseModel, ConfigDict, Field
 from .manifest import identifier, parse_manifest
 from .runtime import LocalApplication
 
+MAX_FIELDS = 2048
+
 
 class Snapshot(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     id: str
     name: str = Field(min_length=1, max_length=80)
     observed: str = Field(pattern=r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
-    fields: dict[str, str | int | float | bool | None] = Field(min_length=1, max_length=32)
+    fields: dict[str, str | int | float | bool | None] = Field(min_length=1, max_length=MAX_FIELDS)
 
     def declaration(self):
         op = identifier(self.id) + "/read"

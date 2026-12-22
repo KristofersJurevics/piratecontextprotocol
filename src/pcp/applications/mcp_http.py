@@ -45,7 +45,7 @@ def read_reply(reply, deadline, limit):
     if media not in ("application/json", "text/event-stream"):
         raise MCPError("This address did not return an MCP response.")
     if reply.length is not None and reply.length > limit:
-        raise MCPError("The MCP response is too large.")
+        raise MCPError("The MCP response is too large. For a list, try a smaller limit or a narrower filter.")
     size = 0
     data = bytearray()
     while monotonic() < deadline:
@@ -55,7 +55,9 @@ def read_reply(reply, deadline, limit):
         )
         size += len(chunk)
         if size > limit:
-            raise MCPError("The MCP response is too large.")
+            raise MCPError(
+                "The MCP response is too large. For a list, try a smaller limit or a narrower filter."
+            )
         if not chunk:
             if reply.length:
                 raise MCPError("Incomplete MCP response.")

@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from pcp.applications.anything import inspect_fields, select_field
 from pcp.applications.mcp import MCPError, capture, digest, discover
-from pcp.applications.snapshot import Snapshot
+from pcp.applications.snapshot import MAX_FIELDS, Snapshot
 
 
 class Source(BaseModel):
@@ -32,7 +32,7 @@ class Mapping(BaseModel):
     capture: str
     name: str
     id: str
-    fields: dict[str, int] = Field(min_length=1, max_length=32)
+    fields: dict[str, int] = Field(min_length=1, max_length=MAX_FIELDS)
 
 
 class Drafts:
@@ -98,17 +98,28 @@ def add_mcp_routes(api, store, owner_form):
                     15,
                 )
                 observed = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                available = inspect_fields(result, limit=MAX_FIELDS + 1) if result not in ([], {}) else []
+                # An unusually long parent key must not be repeated in thousands of preview rows.
+                if sum(len(k) for f in available for k in f["path"] if isinstance(k, str)) > 1024 * 1024:
+                    raise MCPError("The field names are too large. Try a narrower filter.")
                 fields = [
                     dict(path=f["path"], value=select_field(result, f["path"]))
-                    for f in inspect_fields(result)
+                    for f in available[:MAX_FIELDS]
                 ]
                 # Every displayed value must round-trip exactly through the browser.
                 if any(type(f["value"]) is int and abs(f["value"]) > 2**53 - 1 for f in fields):
                     raise MCPError(
                         "A result exceeds the browser's exact integer range. Return large IDs as text."
                     )
-                key = captures.add((observed, fields))
-                return dict(capture=key, observed=observed, fields=fields)
+                key = captures.add((observed, fields)) if fields else None
+                # Another deliberate read needs its own review. The previous request cannot be replayed.
+                return dict(
+                    capture=key,
+                    observed=observed,
+                    fields=fields,
+                    truncated=len(available) > MAX_FIELDS,
+                    review=reviews.add((source, revisions)),
+                )
             if action == "install":
                 mapping = Mapping.model_validate_json(draft)
                 observed, fields = captures.get(mapping.capture)

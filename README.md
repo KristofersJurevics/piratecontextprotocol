@@ -48,7 +48,7 @@ Manage applications, create agent links and control access from one [dashboard](
 
 ### Connect an MCP server
 
-Choose **Applications → PCP → MCP** to discover tools. Run a trusted read once and select the fields your agent can see. [Try the offline sample](docs/applications/mcp.md).
+Choose **Applications → PCP → MCP** to discover tools. Run a trusted read once and select the fields your agent can see, individually or by group. [Try the offline sample](docs/applications/mcp.md).
 
 ### Share files from your device
 

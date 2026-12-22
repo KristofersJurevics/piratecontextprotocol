@@ -92,6 +92,7 @@ def checked_schema(schema):
         if depth > 10 or not isinstance(spec, dict):
             raise MCPError("Requires a more complex schema.")
         allowed = {
+            "anyOf",
             "type",
             "title",
             "description",
@@ -127,6 +128,12 @@ def checked_schema(schema):
             raise MCPError("Invalid properties.")
         for child in props.values():
             check(child, depth + 1)
+        if "anyOf" in spec:
+            variants = spec["anyOf"]
+            if not isinstance(variants, list) or not 1 <= len(variants) <= 3:
+                raise MCPError("Expected up to three input alternatives.")
+            for child in variants:
+                check(child, depth + 1)
         for key in ("items", "additionalProperties"):
             if key in spec and not isinstance(spec[key], bool):
                 check(spec[key], depth + 1)
@@ -136,6 +143,57 @@ def checked_schema(schema):
         Draft202012Validator.check_schema(schema)
     except SchemaError:
         raise MCPError("Invalid tool schema.") from None
+
+
+def _scalar(value):
+    return type(value) in (str, bool) or (type(value) is int and abs(value) <= 2**53 - 1)
+
+
+def _control(spec):
+    """Translate a reviewed input into a typed form control. Never run schema-provided code."""
+    kind = spec.get("type")
+    if spec.get("writeOnly") or spec.get("format") == "password":
+        raise MCPError("Secret input fields are unavailable.")
+    if "anyOf" in spec:
+        if kind or "enum" in spec:
+            raise MCPError("Requires a more complex choice of inputs.")
+        variants = [_control(child) for child in spec["anyOf"]]
+        kinds = {v["type"] for v in variants}
+        if kinds - {"string", "integer", "boolean"} or len(kinds) != len(variants):
+            raise MCPError("Choose distinct text, integer or yes/no alternatives.")
+        variants.sort(key=lambda v: v["type"] != "string")
+        return dict(type="choice", variants=variants)
+    if kind == "array":
+        item = spec.get("items")
+        if not isinstance(item, dict) or not item.get("enum"):
+            raise MCPError("Lists need a fixed set of choices.")
+        control = _control(item)
+        if control["type"] not in ("string", "integer", "boolean"):
+            raise MCPError("Nested lists are unavailable.")
+        return dict(
+            type="array",
+            choices=control["choices"],
+            minimum=spec.get("minItems", 0),
+            maximum=spec.get("maxItems", len(control["choices"])),
+        )
+    if kind not in ("string", "integer", "boolean"):
+        raise MCPError("Only ordinary text, integer and yes/no fields are supported.")
+    choices = spec.get("enum", [])
+    if len(choices) > 128 or any(
+        not _scalar(v) or not Draft202012Validator(spec).is_valid(v) for v in choices
+    ):
+        raise MCPError("Unsupported list of choices.")
+    result = dict(type=kind, choices=choices)
+    for key in ("minimum", "maximum", "minLength", "maxLength"):
+        if key in spec:
+            result[key] = spec[key]
+    return result
+
+
+def _argument(value):
+    return _scalar(value) or (
+        isinstance(value, list) and len(value) <= 128 and all(_scalar(item) for item in value)
+    )
 
 
 def parameters(tool):
@@ -165,27 +223,15 @@ def parameters(tool):
         raise MCPError("Missing required field definition.")
     params = []
     for key, spec in props.items():
-        kind = spec.get("type")
-        if (
-            not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]{0,63}", key)
-            or kind not in ("string", "integer", "boolean")
-            or spec.get("writeOnly")
-            or spec.get("format") == "password"
-        ):
-            raise MCPError("Only ordinary text, integer and yes/no fields are supported.")
-        values = spec.get("enum", [])
-        if len(values) > 128 or any(
-            type(v) not in (str, int, bool) or (type(v) is int and abs(v) > 2**53 - 1) for v in values
-        ):
-            raise MCPError("Unsupported list of choices.")
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]{0,63}", key):
+            raise MCPError("Unsupported parameter name.")
         param = dict(
             name=key,
-            type=kind,
             required=key in required,
-            choices=values,
             description=spec.get("description", "")[:300],
+            **_control(spec),
         )
-        if "default" in spec and Draft202012Validator(spec).is_valid(spec["default"]):
+        if _argument(spec.get("default")) and Draft202012Validator(spec).is_valid(spec["default"]):
             param["default"] = spec["default"]
         params.append(param)
     return params
@@ -217,10 +263,7 @@ def capture(url, token, name, arguments, reviewed_revision):
     if (
         set(arguments) - {p["name"] for p in params}
         or not Draft202012Validator(tool["inputSchema"]).is_valid(arguments)
-        or any(
-            type(v) not in (int, bool, str) or (type(v) is int and abs(v) > 2**53 - 1)
-            for v in arguments.values()
-        )
+        or not all(_argument(v) for v in arguments.values())
     ):
         raise MCPError("Check the required arguments, types and allowed values.")
     result = client.call(name, arguments)

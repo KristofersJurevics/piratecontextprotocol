@@ -312,6 +312,8 @@ export async function links(ctx) {
     clearTimeout(timer)
     timer = setTimeout(async () => {
       if (!root.isConnected) return
+      if (app && !root.querySelector('[data-field]:checked'))
+        return error('Select at least one returned field.')
       if (restricted() && !Object.values(defs).some((d) => d.enabled && d.ids.length))
         return error('Select at least one record on the left.')
       try {
@@ -377,6 +379,11 @@ export async function links(ctx) {
     const el = e.target.closest('button')
     if (!el || el.disabled || busy) return
     const d = el.dataset
+    if (app && d.fields) {
+      for (const box of root.querySelectorAll('[data-field]')) box.checked = d.fields === 'all'
+      update()
+      return
+    }
     if (d.move) {
       const i = order.indexOf(el.closest('[data-section]').dataset.section),
         j = i + Number(d.move)

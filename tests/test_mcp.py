@@ -90,7 +90,7 @@ def upstream(monkeypatch):
                         nextCursor="opaque",
                     )
                 else:
-                    tool = TOOL.copy()
+                    tool = state.get("tool", TOOL).copy()
                     if issue == "changed":
                         tool["inputSchema"] = {"type": "object", "properties": {}}
                     if issue == "unsupported_input":
@@ -102,7 +102,9 @@ def upstream(monkeypatch):
                     if issue == "loop":
                         result["nextCursor"] = "opaque"
             elif method == "tools/call":
-                if issue == "error":
+                if "output" in state:
+                    result = {"content": [{"type": "text", "text": json.dumps(state["output"])}]}
+                elif issue == "error":
                     result = {"isError": True, "content": [{"type": "text", "text": "private diagnostic"}]}
                 else:
                     result = dict(
@@ -288,3 +290,118 @@ def test_origin_and_sample(upstream, monkeypatch):
     catalog, revisions = discover(SAMPLE, "")
     assert len(catalog["tools"]) == 3 and list(revisions) == ["get_stock"]
     assert not state["wire"]
+
+
+def issue_tool():
+    return {
+        "name": "lookup",
+        "annotations": {"readOnlyHint": True},
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "issue": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "string", "minLength": 1}]},
+                "status": {"type": "array", "items": {"type": "string", "enum": ["todo", "review"]}},
+            },
+            "required": ["issue"],
+        },
+    }
+
+
+def test_choices_and_repeated_reads(owner, upstream):
+    ui, *_ = owner
+    source, state = upstream
+    state.update(tool=issue_tool(), output=[])
+    result = post(ui, "discover", **source).json()
+    issue, status = result["tools"][1]["parameters"]
+    assert [v["type"] for v in issue["variants"]] == ["string", "integer"]
+    assert status["choices"] == ["todo", "review"]
+    first = {"issue": "BL-42", "status": ["todo", "review"]}
+    draft = dict(**source, name="lookup", arguments=first, review=result["review"], confirmed=True)
+    empty = post(ui, "capture", **draft).json()
+    assert empty["fields"] == [] and empty["capture"] is None
+    assert post(ui, "capture", **draft).status_code == 422
+    state["output"] = [{"key": "BL-42"}]
+    draft.update(review=empty["review"], arguments={"issue": 42})
+    assert post(ui, "capture", **draft).json()["fields"] == [{"path": [0, "key"], "value": "BL-42"}]
+    assert [params["arguments"] for m, params, _ in state["wire"] if m == "tools/call"] == [
+        first,
+        {"issue": 42},
+    ]
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"issue": 0},
+        {"issue": True},
+        {"issue": ""},
+        {"issue": {"name": "test"}},
+        {"issue": 1, "status": ["unknown"]},
+        {"issue": 1, "status": "todo"},
+        {"issue": 1, "status": [["todo"]]},
+        {"issue": 1, "status": [True]},
+    ],
+)
+def test_filter_values_are_checked_before_the_call(owner, upstream, arguments):
+    ui, *_ = owner
+    source, state = upstream
+    state.update(tool=issue_tool(), output=[])
+    review = post(ui, "discover", **source).json()["review"]
+    assert (
+        post(
+            ui, "capture", **source, name="lookup", arguments=arguments, review=review, confirmed=True
+        ).status_code
+        == 422
+    )
+    assert not any(m == "tools/call" for m, _, _ in state["wire"])
+
+
+def test_unsupported_schema_inside_choice_stays_blocked(owner, upstream):
+    ui, *_ = owner
+    source, state = upstream
+    tool = issue_tool()
+    tool["inputSchema"]["properties"]["issue"]["anyOf"][1] = {"$ref": "https://invalid.example"}
+    state["tool"] = tool
+    assert post(ui, "discover", **source).json()["tools"][1]["blocked"]
+
+
+def test_bulk_snapshot_across_pages_uses_only_selected_fields(owner, upstream):
+    ui, db, ws, cfg = owner
+    source, state = upstream
+    state.update(tool=issue_tool(), output={"items": [{"n": i} for i in range(160)], "private": "omit"})
+    review = post(ui, "discover", **source).json()["review"]
+    reply = post(
+        ui, "capture", **source, name="lookup", arguments={"issue": 42}, review=review, confirmed=True
+    ).json()
+    assert len(reply["fields"]) == 161 and not reply["truncated"]
+    mapping = {f"field_{i}": i for i in range(160)}
+    assert (
+        post(ui, "install", id="report", name="Report", capture=reply["capture"], fields=mapping).status_code
+        == 200
+    )
+    assert "private" not in db.applications.get("report").manifest.fields
+    req = dict(
+        wid=ws.id,
+        application="report",
+        draft=json.dumps(dict(label="Agent", inputs={}, fields=list(mapping))),
+    )
+    cap = ui.get(API + "links/compile", params=req).json()["cap"]
+    with TestClient(create_app(cfg)) as agent:
+        page = agent.get("/pcp/0.5/" + cap, headers=READ)
+        assert page.status_code == 200 and "field_159 | 159" in page.text and "omit" not in page.text
+    assert sum(m == "tools/call" for m, _, _ in state["wire"]) == 1
+
+
+def test_oversized_snapshot_can_be_narrowed_without_a_new_call(owner, upstream):
+    ui, *_ = owner
+    source, state = upstream
+    state.update(tool=issue_tool(), output={"small": 1, "large": "b" * 32768, "many": list(range(2100))})
+    review = post(ui, "discover", **source).json()["review"]
+    reply = post(
+        ui, "capture", **source, name="lookup", arguments={"issue": 42}, review=review, confirmed=True
+    ).json()
+    assert reply["truncated"] and len(reply["fields"]) == 2048
+    cfg = dict(id="small", name="Small", capture=reply["capture"])
+    assert post(ui, "install", **cfg, fields={"large": 1}).status_code == 422
+    assert post(ui, "install", **cfg, fields={"small": 0}).status_code == 200
+    assert sum(m == "tools/call" for m, _, _ in state["wire"]) == 1
