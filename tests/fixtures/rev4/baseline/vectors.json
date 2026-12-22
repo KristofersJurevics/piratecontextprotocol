@@ -1,0 +1,1273 @@
+[
+  {
+    "id": "P01",
+    "input": "opt/expect/v42/--/note/add/A%2FB%20Test%20fertig/--/task/add/Ergebnis%20auswerten/prio=high/ref=@1/--/task/done/3/--/dd/post/Batch%20durch/ref=@1",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {
+          "expect": 42
+        },
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "A/B Test fertig"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          },
+          {
+            "op": "task/add",
+            "args": [
+              "Ergebnis auswerten"
+            ],
+            "kwargs": {
+              "prio": "high",
+              "ref": {
+                "slot": 1
+              }
+            },
+            "returns": "task",
+            "slot": 2
+          },
+          {
+            "op": "task/done",
+            "args": [
+              3
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 3
+          },
+          {
+            "op": "dd/post",
+            "args": [
+              "Batch durch"
+            ],
+            "kwargs": {
+              "ref": {
+                "slot": 1
+              }
+            },
+            "returns": "dd",
+            "slot": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P02",
+    "input": "note/add/@1",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "@1"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P03",
+    "input": "note/add/Hello%20--%20World",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "Hello -- World"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P04",
+    "input": "note/add/A%2FB%20%23%3F%20_%25%2B",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "A/B #? _%+"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P05",
+    "input": "note/add/%252F",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "%2F"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P06",
+    "input": "note/add/Gr%C3%BC%C3%9Fe",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "Grüße"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P07",
+    "input": "note/add/E=mc2",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "E=mc2"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P08",
+    "input": "note/add/a%2fb",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "a/b"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P09",
+    "input": "note/add/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P10",
+    "input": "task/add/prio=high",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "task/add",
+            "args": [
+              "prio=high"
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P11",
+    "input": "task/add/Build%20test/prio=high/due=2028-02-29/ref=note.12",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "task/add",
+            "args": [
+              "Build test"
+            ],
+            "kwargs": {
+              "prio": "high",
+              "due": "2028-02-29",
+              "ref": {
+                "type": "note",
+                "id": 12
+              }
+            },
+            "returns": "task",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P12",
+    "input": "opt/view/receipt/--/opt/lenient/--/opt/dry_run/--/task/add/A/--/task/done/@1",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {
+          "view": "receipt",
+          "lenient": true,
+          "dry_run": true
+        },
+        "ops": [
+          {
+            "op": "task/add",
+            "args": [
+              "A"
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 1
+          },
+          {
+            "op": "task/done",
+            "args": [
+              {
+                "slot": 1
+              }
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P13",
+    "input": "mem/set/focus/NCP/--/mem/read/focus",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "mem/set",
+            "args": [
+              "focus",
+              "NCP"
+            ],
+            "kwargs": {},
+            "returns": "memory",
+            "slot": 1
+          },
+          {
+            "op": "mem/read",
+            "args": [
+              "focus"
+            ],
+            "kwargs": {},
+            "returns": "memory",
+            "slot": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P14",
+    "input": "dd/post/Hi/--/dd/claim/@1/--/dd/reply/@1/OK/--/dd/read/@3",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "dd/post",
+            "args": [
+              "Hi"
+            ],
+            "kwargs": {},
+            "returns": "dd",
+            "slot": 1
+          },
+          {
+            "op": "dd/claim",
+            "args": [
+              {
+                "slot": 1
+              }
+            ],
+            "kwargs": {},
+            "returns": "dd",
+            "slot": 2
+          },
+          {
+            "op": "dd/reply",
+            "args": [
+              {
+                "slot": 1
+              },
+              "OK"
+            ],
+            "kwargs": {},
+            "returns": "dd",
+            "slot": 3
+          },
+          {
+            "op": "dd/read",
+            "args": [
+              {
+                "slot": 3
+              }
+            ],
+            "kwargs": {},
+            "returns": "dd",
+            "slot": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P15",
+    "input": "note/read/8/--/note/stage_delete/@1",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/read",
+            "args": [
+              8
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          },
+          {
+            "op": "note/stage_delete",
+            "args": [
+              {
+                "slot": 1
+              }
+            ],
+            "kwargs": {},
+            "returns": "ticket",
+            "slot": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P16",
+    "input": "ticket/confirm/t_qqqqqqqqqqqqqqqqqqqqqq",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "ticket/confirm",
+            "args": [
+              "t_qqqqqqqqqqqqqqqqqqqqqq"
+            ],
+            "kwargs": {},
+            "returns": "void",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P17",
+    "input": "ticket/cancel/t_qqqqqqqqqqqqqqqqqqqqqq",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "ticket/cancel",
+            "args": [
+              "t_qqqqqqqqqqqqqqqqqqqqqq"
+            ],
+            "kwargs": {},
+            "returns": "void",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P18",
+    "input": "opt/expect/v0/--/note/search/Kaffee",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {
+          "expect": 0
+        },
+        "ops": [
+          {
+            "op": "note/search",
+            "args": [
+              "Kaffee"
+            ],
+            "kwargs": {},
+            "returns": "list",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P19",
+    "input": "task/read/1/--/task/read/1/--/task/read/1/--/task/read/1/--/task/read/1/--/task/read/1/--/task/read/1/--/task/read/1/--/task/read/1/--/task/read/1",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 1
+          },
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 2
+          },
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 3
+          },
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 4
+          },
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 5
+          },
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 6
+          },
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 7
+          },
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 8
+          },
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 9
+          },
+          {
+            "op": "task/read",
+            "args": [
+              1
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 10
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P20",
+    "input": null,
+    "expected": {
+      "code": "RAW_PATH_REQUIRED",
+      "slot": null
+    }
+  },
+  {
+    "id": "P21",
+    "input": "",
+    "expected": {
+      "code": "BAD_GRAMMAR",
+      "slot": null
+    }
+  },
+  {
+    "id": "P22",
+    "input": "/note/add/x",
+    "expected": {
+      "code": "BAD_GRAMMAR",
+      "slot": null
+    }
+  },
+  {
+    "id": "P23",
+    "input": "note/add/x/",
+    "expected": {
+      "code": "BAD_GRAMMAR",
+      "slot": null
+    }
+  },
+  {
+    "id": "P24",
+    "input": "note/add//x",
+    "expected": {
+      "code": "BAD_GRAMMAR",
+      "slot": null
+    }
+  },
+  {
+    "id": "P25",
+    "input": "note/add/--",
+    "expected": {
+      "code": "BAD_GRAMMAR",
+      "slot": null
+    }
+  },
+  {
+    "id": "P26",
+    "input": "--/note/add/A",
+    "expected": {
+      "code": "BAD_GRAMMAR",
+      "slot": null
+    }
+  },
+  {
+    "id": "P27",
+    "input": "note/add/x/--/--/task/done/3",
+    "expected": {
+      "code": "BAD_GRAMMAR",
+      "slot": null
+    }
+  },
+  {
+    "id": "P28",
+    "input": "note",
+    "expected": {
+      "code": "BAD_GRAMMAR",
+      "slot": null
+    }
+  },
+  {
+    "id": "P29",
+    "input": "note/Add/a",
+    "expected": {
+      "code": "BAD_GRAMMAR",
+      "slot": null
+    }
+  },
+  {
+    "id": "P30",
+    "input": "note/add/%",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P31",
+    "input": "note/add/%2",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P32",
+    "input": "note/add/%zz",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P33",
+    "input": "note/add/%FE",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P34",
+    "input": "note/add/%C3",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P35",
+    "input": "note/add/%00",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P36",
+    "input": "note/add/%0D",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P37",
+    "input": "note/add/a+b",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P38",
+    "input": "note/add/a?b",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P39",
+    "input": "note/add/#",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P40",
+    "input": "note/add/%7F",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P41",
+    "input": "note/add/a b",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P42",
+    "input": "note/add/%2D%2D",
+    "expected": {
+      "code": "RESERVED_VALUE",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P43",
+    "input": "note/add/.",
+    "expected": {
+      "code": "RESERVED_VALUE",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P44",
+    "input": "note/add/..",
+    "expected": {
+      "code": "RESERVED_VALUE",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P45",
+    "input": "note/add/%2e.",
+    "expected": {
+      "code": "RESERVED_VALUE",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P46",
+    "input": "note/add/ü",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": null
+    }
+  },
+  {
+    "id": "P47",
+    "input": "note/add/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": {
+      "code": "TEXT_LIMIT",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P48",
+    "input": "note/add/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "expected": {
+      "code": "URI_TOO_LONG",
+      "slot": null
+    }
+  },
+  {
+    "id": "P49",
+    "input": "note/add",
+    "expected": {
+      "code": "MISSING_ARG",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P50",
+    "input": "note/add/x/k=v",
+    "expected": {
+      "code": "INVALID_PARAM",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P51",
+    "input": "task/add/X/prio=high/prio=low",
+    "expected": {
+      "code": "INVALID_PARAM",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P52",
+    "input": "task/add/X/ref=",
+    "expected": {
+      "code": "INVALID_PARAM",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P53",
+    "input": "task/add/X/prio=urgent",
+    "expected": {
+      "code": "INVALID_TYPE",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P54",
+    "input": "task/add/X/due=2026-02-29",
+    "expected": {
+      "code": "INVALID_TYPE",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P55",
+    "input": "task/done/@1",
+    "expected": {
+      "code": "BAD_REF",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P56",
+    "input": "note/add/A/--/task/done/@1",
+    "expected": {
+      "code": "REF_TYPE",
+      "slot": 2
+    }
+  },
+  {
+    "id": "P57",
+    "input": "note/search/q/--/dd/post/x/ref=@1",
+    "expected": {
+      "code": "REF_TYPE",
+      "slot": 2
+    }
+  },
+  {
+    "id": "P58",
+    "input": "task/add/X/ref=@2/--/note/add/a",
+    "expected": {
+      "code": "BAD_REF",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P59",
+    "input": "task/done/00",
+    "expected": {
+      "code": "INVALID_TYPE",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P60",
+    "input": "note/read/9223372036854775808",
+    "expected": {
+      "code": "INVALID_TYPE",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P61",
+    "input": "note/add/a/--/opt/dry_run",
+    "expected": {
+      "code": "INVALID_OPTION",
+      "slot": null
+    }
+  },
+  {
+    "id": "P62",
+    "input": "opt/lenient/--/opt/lenient/--/note/add/a",
+    "expected": {
+      "code": "INVALID_OPTION",
+      "slot": null
+    }
+  },
+  {
+    "id": "P63",
+    "input": "opt/expect/v042/--/note/add/a",
+    "expected": {
+      "code": "INVALID_OPTION",
+      "slot": null
+    }
+  },
+  {
+    "id": "P64",
+    "input": "opt/dry_run",
+    "expected": {
+      "code": "EMPTY_BATCH",
+      "slot": null
+    }
+  },
+  {
+    "id": "P65",
+    "input": "x/ping",
+    "expected": {
+      "code": "UNKNOWN_OP",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P66",
+    "input": "mcp/echo/sample",
+    "expected": {
+      "code": "EXTERNAL_UNSUPPORTED",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P67",
+    "input": "ticket/confirm/@1",
+    "expected": {
+      "code": "INVALID_TYPE",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P68",
+    "input": "ticket/confirm/t_qqqqqqqqqqqqqqqqqqqqqq/--/note/stage_delete/8",
+    "expected": {
+      "code": "TICKET_ISOLATION",
+      "slot": null
+    }
+  },
+  {
+    "id": "P69",
+    "input": "opt/lenient/--/ticket/cancel/t_qqqqqqqqqqqqqqqqqqqqqq",
+    "expected": {
+      "code": "TICKET_ISOLATION",
+      "slot": null
+    }
+  },
+  {
+    "id": "P70",
+    "input": "note/add/Z/--/note/add/Z/--/note/add/Z/--/note/add/Z/--/note/add/Z/--/note/add/Z/--/note/add/Z/--/note/add/Z/--/note/add/Z/--/note/add/Z/--/note/add/Z",
+    "expected": {
+      "code": "TOO_MANY_OPS",
+      "slot": null
+    }
+  },
+  {
+    "id": "P71",
+    "input": "task/add/Call%2014:00",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "task/add",
+            "args": [
+              "Call 14:00"
+            ],
+            "kwargs": {},
+            "returns": "task",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P72",
+    "input": "note/add/Ratio%201%3A2",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "Ratio 1:2"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P73",
+    "input": "note/add/Line%201%0ALine%202",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "Line 1\nLine 2"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P74",
+    "input": "dd/reply/19/name%09value%0aage%0936",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "dd/reply",
+            "args": [
+              19,
+              "name\tvalue\nage\t36"
+            ],
+            "kwargs": {},
+            "returns": "dd",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P75",
+    "input": "mem/set/brief/Plan:%0A%09Test",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "mem/set",
+            "args": [
+              "brief",
+              "Plan:\n\tTest"
+            ],
+            "kwargs": {},
+            "returns": "memory",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P76",
+    "input": "note/search/A%0AB",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/search",
+            "args": [
+              "A\nB"
+            ],
+            "kwargs": {},
+            "returns": "list",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P77",
+    "input": "note/add/%250A%2509%253A",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "%0A%09%3A"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P78",
+    "input": "note/add/First%0ARESULT:%20OK%2F--%2F",
+    "expected": {
+      "code": "VALID",
+      "plan": {
+        "opts": {},
+        "ops": [
+          {
+            "op": "note/add",
+            "args": [
+              "First\nRESULT: OK/--/"
+            ],
+            "kwargs": {},
+            "returns": "note",
+            "slot": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "P79",
+    "input": "note/add/Bad\nraw",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P80",
+    "input": "note/add/Bad\traw",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P81",
+    "input": "note/add/A%0D%0AB",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P82",
+    "input": "note/add/A%08B",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P83",
+    "input": "note/add/A%0BB",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P84",
+    "input": "note/add/A%1FB",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P85",
+    "input": "task/done/1%0A",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P86",
+    "input": "task/add/X/ref=note.1%09",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P87",
+    "input": "task/add/X/due=2026-12-20%0A",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P88",
+    "input": "mem/read/focus%09",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 1
+    }
+  },
+  {
+    "id": "P89",
+    "input": "note/add/X/--/task/add/Y/prio=high%0A",
+    "expected": {
+      "code": "INVALID_ENCODING",
+      "slot": 2
+    }
+  },
+  {
+    "id": "P90",
+    "input": "task/add/Call/due=14:00",
+    "expected": {
+      "code": "INVALID_TYPE",
+      "slot": 1
+    }
+  }
+]

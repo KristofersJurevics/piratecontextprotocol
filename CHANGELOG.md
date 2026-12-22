@@ -1,0 +1,30 @@
+# Changelog
+
+## 0.5.3
+
+- With the preview guard enabled, prefetch, prerender and preview GETs identified by purpose headers return 204 before lookup, execution or handover.
+- Keep the Nordlicht quote and eligible presets available across page boundaries. Grant scope, explicit selections and deletion still apply.
+- Mark continuation lines inside Basic evidence with `│ ` so multiline content cannot introduce records. Put handover copies after MORE.
+- Document the reference choices for deletion stages, invalid input and dry runs. The [online specification](https://pcp.cx/try/spec.md) includes the clarifications. The [original test ZIP](https://pcp.cx/try/PCP-0.5-Implementation-Rev4.zip) retains the original response fixtures.
+
+## 0.5.2
+
+This source release includes the PCP 0.5 Basic reference server with PCP 0.4 compatibility and NBL 0.1. The wire protocol remains at 0.5.
+
+### Server and applications
+
+- Configure optional LP-01 and LP-02 reads for node identity, directory discovery and scoped references.
+- Install trusted application handlers with the application interface. The demo Workspace remains built in.
+- Build a scoped link with its own first page, inspect receipts and revoke grants from the owner interface.
+- Try synthetic room and freight examples, including two independent PCP instances and a directory with three nodes.
+
+### Packaging and tests
+
+- Include the revision 4 specification and the reference fixtures for 90 parser cases and seven pairs of rendered responses.
+- Keep the owner guide independent of the repository homepage. Verify the downloadable kit with an installed wheel.
+- Check Python 3.11–3.13, the package contents and a Docker first start in CI.
+- Distinguish a URL from a nonce that happens to contain the letters `http` in the reader tests.
+
+### Storage change for Compose users
+
+The local and Caddy templates use a named volume by default. **Existing deployments using ./data should set `PCP_DATA_DIR=./data` before starting the new templates.** Read the [storage guide](docs/deployment/docker.md#storage-and-upgrades) first. Existing bind mounts are not migrated automatically.

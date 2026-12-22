@@ -1,0 +1,156 @@
+interface: '0.1'
+id: workspace
+name: Demo Workspace
+version: '0.5'
+pcp: '0.5'
+operations:
+- name: note/add
+  module: std.note
+  effect: WRITE
+  parameters:
+    text: TEXT
+  returns: note
+  mutation: data
+  summary: Create a new note
+  handler: execute
+- name: note/read
+  module: std.note
+  effect: READ
+  parameters:
+    id: ID.note
+  returns: note
+  mutation: none
+  summary: Read a visible note by ID
+  handler: execute
+- name: note/search
+  module: std.note
+  effect: READ
+  parameters:
+    query: TEXT
+  returns: list
+  mutation: none
+  summary: Case-folded literal substring search over visible notes (max 5 IDs)
+  handler: execute
+- name: note/stage_delete
+  module: std.note
+  effect: WRITE
+  parameters:
+    id: ID.note
+  returns: ticket
+  mutation: ticket
+  summary: Stage logical deletion of a note (60s ticket)
+  handler: execute
+- name: task/add
+  module: std.task
+  effect: WRITE
+  parameters:
+    title: TEXT
+  optional:
+    prio: PRIO
+    due: DATE
+    ref: REF
+  returns: task
+  mutation: data
+  summary: Create an OPEN task with optional prio, due, ref
+  handler: execute
+- name: task/read
+  module: std.task
+  effect: READ
+  parameters:
+    id: ID.task
+  returns: task
+  mutation: none
+  summary: Read a task by ID
+  handler: execute
+- name: task/done
+  module: std.task
+  effect: WRITE
+  parameters:
+    id: ID.task
+  returns: task
+  mutation: data
+  summary: Mark an OPEN task DONE (returns UNCHANGED if already DONE)
+  handler: execute
+- name: mem/set
+  module: std.memory
+  effect: WRITE
+  parameters:
+    key: KEY
+    text: TEXT
+  returns: memory
+  mutation: data
+  summary: Append a new revision to a named memory key
+  handler: execute
+- name: mem/read
+  module: std.memory
+  effect: READ
+  parameters:
+    key: KEY
+  returns: memory
+  mutation: none
+  summary: Read the latest revision of a named memory key
+  handler: execute
+- name: dd/post
+  module: std.board
+  effect: WRITE
+  parameters:
+    text: TEXT
+  optional:
+    ref: REF
+  returns: dd
+  mutation: data
+  summary: Create an OPEN board (dead-drop) post
+  handler: execute
+- name: dd/claim
+  module: std.board
+  effect: WRITE
+  parameters:
+    id: ID.dd
+  returns: dd
+  mutation: data
+  summary: Conditionally claim an OPEN board post once (OPEN -> CLAIMED)
+  handler: execute
+- name: dd/reply
+  module: std.board
+  effect: WRITE
+  parameters:
+    id: ID.dd
+    text: TEXT
+  optional:
+    ref: REF
+  returns: dd
+  mutation: data
+  summary: Create an OPEN child reply to an existing board post
+  handler: execute
+- name: dd/read
+  module: std.board
+  effect: READ
+  parameters:
+    id: ID.dd
+  returns: dd
+  mutation: none
+  summary: Read a board post by ID
+  handler: execute
+- name: ticket/confirm
+  module: std.ticket
+  effect: WRITE
+  parameters:
+    ticket: TICKET
+  standalone: true
+  returns: void
+  mutation: data
+  summary: Confirm a staged deletion ticket within TTL (must be sole op)
+  handler: execute
+- name: ticket/cancel
+  module: std.ticket
+  effect: WRITE
+  parameters:
+    ticket: TICKET
+  standalone: true
+  returns: void
+  mutation: ticket
+  summary: Cancel a staged deletion ticket (must be sole op)
+  handler: execute
+landing_page:
+  title: Demo Workspace
+  handler: build_entry_page

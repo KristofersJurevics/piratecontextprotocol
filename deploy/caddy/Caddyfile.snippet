@@ -1,0 +1,13 @@
+	# PCP 0.5 Basic (+ 0.4 compat) + NBL 0.1 Server + /g/ handover redirects (Docker network "pcp", upstream pcp-server:8765).
+	# IMPORTANT: Use `handle` (NOT `handle_path`) so raw_path bytes (%2F--%2F, %252F) are forwarded verbatim (H04).
+	# Capability URLs live in /pcp/0.{4,5}/{cap}/... and /g/<token>/<b64>, so skip access logging for @pcp.
+	@pcp path /pcp /pcp/* /g/*
+	log_skip @pcp
+	handle @pcp {
+		reverse_proxy pcp-server:8765 {
+			transport http {
+				read_timeout 30s
+				write_timeout 30s
+			}
+		}
+	}

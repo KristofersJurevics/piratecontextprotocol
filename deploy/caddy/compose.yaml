@@ -1,0 +1,44 @@
+name: pcp
+services:
+  pcp:
+    image: pcp-server:0.5.3
+    container_name: pcp-server
+    user: "1000:1000"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 256m
+    pids_limit: 64
+    init: true
+    environment:
+      PCP_DB_PATH: /data/pcp.db
+      PCP_PUBLIC_ORIGIN: https://pcp.example.com
+      PCP_MOUNT_PREFIX: /pcp/0.4
+      PCP_MOUNT_PREFIX_V05: /pcp/0.5
+      PCP_MAX_URL_BYTES: "2000"
+      PCP_MAX_BATCH_OPS: "10"
+      PCP_MAX_TEXT_BYTES: "1024"
+      PCP_CONFIRM_TTL: "60"
+      PCP_BUSY_TIMEOUT_MS: "2000"
+      PCP_PREVIEW_GUARD: "1"
+      PCP_HANDOVER_LINKS: "1"
+      PCP_READER_REPLAY_TTL: "30"
+      PCP_X_ROBOTS_TAG: ""
+    volumes:
+      - "${PCP_DATA_DIR:-pcp-data}:/data"
+    networks: [private]
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  private:
+    name: pcp
+    internal: true
+
+volumes:
+  pcp-data:

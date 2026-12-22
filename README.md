@@ -1,0 +1,107 @@
+[![Pirate Context Protocol — As long as the internet works, PCP works. (Somehow.)](assets/PCP-README-Banner.png)](https://pcp.cx/)
+
+<h1 align="center">All you need is a link to connect any internet-enabled LLM to anything you control.</h1>
+
+<p align="center">
+  <a href="https://pcp.cx/"><img src="assets/website.svg" alt="Visit pcp.cx"></a>
+  <a href="https://pcp.cx/try"><img src="assets/quickstart.svg" alt="Run a PCP server"></a>
+  <a href="https://pcp.cx/try/spec.html"><img src="assets/specification.svg" alt="Read the specification"></a>
+  <a href="#contributing"><img src="assets/contribute.svg" alt="Contribute"></a>
+</p>
+
+**Pirate Context Protocol (PCP)** is an open protocol that lets AI agents use applications through ordinary HTTPS links. You decide what each link lets an agent read or change. The first page shows the available data and actions.
+
+The agent needs a browser or web tool that can open the link. Its permissions determine which follow-up requests it can make.
+
+## Quickstart
+
+Give a coding agent with terminal access this prompt.
+
+```text
+Open https://pcp.cx/try and set up a PCP server on localhost.
+Verify that it works and show me how to access it.
+```
+
+[Public test server](https://pcp.cx/try) · [Installation guide](https://pcp.cx/try#install) · [Docker](docs/deployment/docker.md) · [Browser demo](https://pcp.cx/#demo)
+
+<details>
+<summary>Run from source with Python 3.11+</summary>
+
+From the repository root on Linux, macOS or WSL, run
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+pcp serve --host 127.0.0.1
+```
+
+Open `http://127.0.0.1:8765/` in your browser. The [owner guide](docs/deployment/owner.md) explains how to issue and revoke access links.
+
+</details>
+
+## How PCP works
+
+<p align="center">
+<a href="assets/PCP-Architecture.svg">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/PCP-Architecture-mobile.svg" />
+    <img src="assets/PCP-Architecture.svg" width="100%" alt="An owner shares a scoped URL. The agent sends a GET request to the PCP server, which checks permissions, calls the application and returns the result with available actions. The dashed path shows the proposed MCP relay.">
+  </picture>
+</a>
+</p>
+
+The owner decides what a link permits and can revoke it at any time. The agent opens the link, reads the current state and follows a `NEXT` action or uses `HELP` to build a request. The server checks the grant on every call.
+
+**Share links carefully.** Anyone with the URL can use its permissions. PCP uses GET for writes, which conflicts with [HTTP’s safe-method semantics](https://httpwg.org/specs/rfc9110.html#safe.methods). A prefetch can trigger the first write even when replay protection prevents a duplicate.
+
+## PCP vs MCP
+
+**PCP** is for application owners who want to share access with a web-enabled agent. **Model Context Protocol (MCP)** is for developers who want to integrate tools and data sources into an AI application. Both can read and change data. They can also work together.
+
+| Area | PCP | MCP |
+| --- | --- | --- |
+| Client | A browser or web tool with URL access. No PCP plugin required. | An MCP client in the host application |
+| Discovery | `NEXT`, `HELP` and `COMMANDS` | [Server capabilities](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) and lists of tools, resources and prompts |
+| Transport | HTTPS GET. The default URL limit is 2,000 bytes. | JSON-RPC 2.0 over stdio or [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports) via POST |
+| Calls | Follow an offered link or pass an NBL batch in the URL | [`tools/call`](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) with arguments defined by JSON Schema |
+| Results | HTML or Markdown with follow-up actions | JSON-RPC responses with optional SSE streaming over HTTP |
+| Access | A revocable bearer link | Optional [authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) with an OAuth framework for HTTP |
+| State | A versioned workspace persists across requests | [Stateless requests](https://modelcontextprotocol.io/specification/2026-07-28/basic#statelessness) can reference stored application state by ID |
+| Writes | Atomic local batches, dry runs, version checks and receipts for retries | Each tool defines its transaction and retry guarantees |
+
+Based on [PCP 0.5 Revision 4](https://pcp.cx/try/spec.html) with server 0.5.3 and the [MCP specification of 28 July 2026](https://modelcontextprotocol.io/specification/2026-07-28).
+
+### Can PCP act as “ngrok for MCP”?
+
+The proposed [PCP Link relay](https://pcp.cx/try/link.html) would give a web agent a way to use selected tools on a private MCP server. A local bridge would connect out to a gateway and act as the MCP client. The agent would only need a PCP link.
+
+The bridge would translate approved operations and keep MCP credentials local. The link would give no direct access to the MCP endpoint.
+
+**PCP Link 0.1 is a proposal.** It uses the PCP 0.4 binding. The 0.5.3 reference server does not include the bridge.
+
+[![The internet is our API.](assets/PCP-API-Section.png)](https://pcp.cx/#manifesto)
+
+> AI is too powerful to be controlled by a handful of corporations that get to decide what your AI can read, where it can write, what tools it can use and who it can collaborate with. **This decision belongs to the user – or to no one at all.**
+
+We built Pirate Context Protocol on the web so you can choose which data and actions to share with each agent. [Read the manifesto](https://pcp.cx/#manifesto).
+
+## Implementation status
+
+The reference server supports PCP 0.5 Basic, the full [NBL 0.1 standard library](https://pcp.cx/try/nbl.html) and PCP 0.4 compatibility. The [application interface](docs/applications/application-interface.md) lets you add operations with a YAML manifest and a Python handler.
+
+The server implements [Liberation Protocol modules LP-01 and LP-02](docs/applications/lp-discovery.md) for discovery and read-only federation between configured nodes. LP-03 through LP-09 remain open.
+
+[Full specification](docs/specification/pcp-0.5-rev4.md) · [Compatibility matrix](https://pcp.cx/try/matrix.html) · [Changelog](CHANGELOG.md)
+
+## Repository guide
+
+The [reference server](docs/applications/reference-server.md) lives in `src/pcp/` and the web interface in `src/pcp/cockpit/`. To build an application, start with the [examples](examples/README.md) or the [developer kit](kit/README.md). The [documentation](docs/README.md) covers deployment and the multi-node experiments in `experiments/`.
+
+## Contributing
+
+We welcome new applications and independent implementations. If you’re interested in the [Liberation Protocol](https://pcp.cx/try/lp.html), the next open modules cover reliable message delivery between nodes and shared task ownership.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to set up a development environment and submit changes.
+
+[MIT license](LICENSE) · [pcp.cx](https://pcp.cx/) · [Documentation for agents](https://pcp.cx/llms.txt)

@@ -1,0 +1,11 @@
+services:
+  origin:
+    networks:
+      edge: {aliases: [pcp-lp-market]}
+  jetty:
+    networks:
+      edge: {aliases: [pcp-lp-port]}
+networks:
+  edge:
+    external: true
+    name: pcp

@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pcp-server"
+version = "0.5.3"
+description = "PCP 0.5 Basic (with 0.4 compatibility) + NBL 0.1 Reference Server"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "argon2-cffi>=23.1,<26",
+    "PyYAML>=6,<7",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "jsonschema>=4.18,<5",
+]
+
+[project.scripts]
+pcp = "pcp.cli:main"
+
+[tool.hatch.build]
+exclude = [
+    "**/*.apps/**", "**/data/**", "**/private/**", "**/.env*", "**/*.env",
+    "**/profile.json", "**/owner.url", "**/peer.cap", "**/.grants", "**/.scratch-grant",
+    "**/*.db*", "**/*.sqlite*", "**/*.metrics.json", "**/*.key", "**/*.pem",
+]
+
+[tool.hatch.build.targets.wheel]
+sources = ["src"]
+include = [
+    "/src/pcp/**/*.py",
+    "/src/pcp/applications/**/manifest.yaml",
+    "/src/pcp/cockpit/static/*.css",
+    "/src/pcp/cockpit/static/*.html",
+    "/src/pcp/cockpit/static/*.js",
+    "/src/pcp/cockpit/static/*.svg",
+    "/src/pcp/cockpit/static/*.webp",
+    "/src/pcp/cockpit/static/*.woff",
+    "/src/pcp/cockpit/static/*-OFL.txt",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/README.md", "/LICENSE", "/CHANGELOG.md", "/CONTRIBUTING.md",
+    "/pyproject.toml", "/Dockerfile", "/compose.yaml", "/.dockerignore", "/.gitignore", "/.gitattributes",
+    "/assets/PCP-README-Banner.png", "/assets/PCP-API-Section.png",
+    "/assets/PCP-Architecture.svg", "/assets/PCP-Architecture-mobile.svg",
+    "/assets/website.svg", "/assets/quickstart.svg", "/assets/specification.svg", "/assets/contribute.svg",
+    "/deploy/caddy/compose.yaml", "/deploy/caddy/Caddyfile.snippet",
+    "/src/pcp/**/*.py", "/src/pcp/applications/**/manifest.yaml",
+    "/src/pcp/cockpit/static/*.css",
+    "/src/pcp/cockpit/static/*.html",
+    "/src/pcp/cockpit/static/*.js",
+    "/src/pcp/cockpit/static/*.svg",
+    "/src/pcp/cockpit/static/*.webp",
+    "/src/pcp/cockpit/static/*.woff", "/src/pcp/cockpit/static/*-OFL.txt",
+    "/docs/README.md", "/docs/roadmap-ideas.md", "/docs/applications/*.md",
+    "/docs/compatibility/*.md", "/docs/deployment/*.md", "/docs/specification/*.md",
+    "/docs/field-studies/*.md", "/docs/field-studies/*-2026-12-21.json",
+    "/examples/README.md", "/examples/*/manifest.yaml", "/examples/*/handlers.py",
+    "/experiments/*/*.py", "/experiments/*/README.md", "/experiments/*/Caddyfile.fragment",
+    "/experiments/*/*.yaml", "/experiments/*/prepare.sh", "/experiments/*/*/handlers.py",
+    "/experiments/*/*/manifest.yaml", "/experiments/discovery/profiles/*.json",
+    "/experiments/paired-nodes/buyer.json", "/experiments/paired-nodes/dispatch.json",
+    "/kit/*.py", "/kit/*.md", "/kit/manifest.schema.json", "/kit/Dockerfile",
+    "/tests/*.py", "/tests/fixtures/rev4/baseline/vectors.json", "/tests/fixtures/rev4/cases/wire/*",
+    "/tools/build_kit.py", "/tools/check_release.py",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E9", "F", "I"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,9 @@
+{
+  "node":"buyer",
+  "role":"purchasing",
+  "simulation":true,
+  "destination":"Pier 7",
+  "crates":24,
+  "latest_arrival":"14:00",
+  "private_budget_eur":470
+}

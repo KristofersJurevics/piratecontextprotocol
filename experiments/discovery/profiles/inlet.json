@@ -1,0 +1,8 @@
+{
+  "workspace": "inlet",
+  "role": "carrier",
+  "destination": "Pier 9",
+  "rates": {
+    "orca": {"capacity": 20, "arrival": "11:30", "unit": 9, "flat": 45}
+  }
+}

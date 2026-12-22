@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nordlicht / deletion preview</title></head><body><main><article>
+<h1>Nordlicht / deletion preview</h1>
+<p>PCP: 0.5 | NBL: 0.1</p>
+<p>STATE: v5 | UTC: 2026-12-20T12:00:00Z</p>
+<p>COVERAGE: COMPLETE | SCOPE: ticket target</p>
+<pre>RESULT: OK | CODE: BATCH_EXECUTED | MODE: atomic | OPS: 1/1
+EXECUTED_STATE: v5 | CURRENT_STATE: v5 | AT: 2026-12-20T11:59:48Z
+@1 OK | note/stage_delete | OBJECT: note.3 | CODE: DELETE_STAGED
+TICKET: t_BBBBBBBBBBBBBBBBBBBBBQ | EXPIRES_AT: 2026-12-20T12:00:48Z | REMAINING_SECONDS: 48
+TARGET: note.3 | REVISION: 1 | EFFECT: delete note.3
+PREVIEW: Straße der Forschung</pre>
+<section><h2>NEXT</h2><ul>
+<li><a href="https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/s/R000000000000060/read/note/3">NOTE_3 · Read note 3 · READ</a> <span>https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/s/R000000000000060/read/note/3</span></li>
+<li><strong>CANCEL · Cancel deletion of note.3 · WRITE</strong> <code>https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/n/R000000000000061/b/ticket/cancel/t_BBBBBBBBBBBBBBBBBBBBBQ</code></li>
+<li><strong>CONFIRM · Confirm deletion of note.3 · WRITE</strong> <code>https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/n/R000000000000062/b/ticket/confirm/t_BBBBBBBBBBBBBBBBBBBBBQ</code></li>
+</ul></section>
+<p>MODULES: core.read core.write nbl.batch std.note std.task std.memory std.board std.ticket core.next</p>
+<p>LIMITS: max_url_bytes=2000 max_batch_ops=10 max_text_bytes=1024 confirm_ttl=60</p>
+<section><h2>MORE</h2><ul>
+<li><a href="https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/s/R000000000000063/receipt/X123456789012345">RECEIPT · Retrieve stored result · READ</a> <span>https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/s/R000000000000063/receipt/X123456789012345</span></li>
+<li><a href="https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/help">HELP · Read command reference · READ</a> <span>https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/help</span></li>
+<li><a href="https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/s/R000000000000064">REFRESH · Refresh workspace · READ</a> <span>https://node.example/pcp/0.5/AAAAAAAAAAAAAAAAAAAAAA/s/R000000000000064</span></li>
+</ul></section>
+<p>NONCES: R000000000000065 R000000000000066 R000000000000067</p>
+</article></main></body></html>

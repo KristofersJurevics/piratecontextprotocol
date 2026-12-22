@@ -1,0 +1,12 @@
+# Public listeners join the same reverse-proxy network as the existing PCP service.
+services:
+  buyer:
+    networks:
+      edge: {aliases: [pcp-pair-buyer]}
+  dispatch:
+    networks:
+      edge: {aliases: [pcp-pair-dispatch]}
+networks:
+  edge:
+    external: true
+    name: pcp

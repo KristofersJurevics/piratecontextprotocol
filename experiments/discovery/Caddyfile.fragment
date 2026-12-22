@@ -1,0 +1,3 @@
+		# LP trial, public browser listeners only. Keep the existing PCP fallback.
+		reverse_proxy /pcp/market/* pcp-lp-market:8765
+		reverse_proxy /pcp/port/* pcp-lp-port:8765

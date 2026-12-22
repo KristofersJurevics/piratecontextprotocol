@@ -1,0 +1,25 @@
+interface: "0.1"
+id: weather
+name: Weather
+version: "1.0"
+pcp: "0.5"
+operations:
+  - name: weather/current
+    effect: READ
+    parameters: {city: TEXT}
+    handler: get_weather
+    summary: Show sample weather for a city
+landing_page:
+  title: Weather Station · offline sample
+  operation: weather/current
+  inputs: {city: Hamburg}
+  fields: [city, temperature, humidity, forecast]
+next:
+  - key: LISBON
+    caption: See sample weather in Lisbon
+    operation: weather/current
+    inputs: {city: Lisbon}
+  - key: OSLO
+    caption: See sample weather in Oslo
+    operation: weather/current
+    inputs: {city: Oslo}

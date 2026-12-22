@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="644" viewBox="0 0 400 644" role="img" aria-labelledby="title description">
+  <title id="title">How Pirate Context Protocol works</title>
+  <desc id="description">An owner gives an agent a scoped link. The PCP server checks the grant for each request and returns application data and next actions. The proposed Link relay is a separate path to MCP.</desc>
+  <defs>
+    <marker id="request" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 10 6 1 11" stroke="#ff6947" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="reply" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 10 6 1 11" stroke="#f8ecd5" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#fff2da}
+      .name{font-size:21px;font-weight:700}
+      .detail{font-size:17px;fill:#cec9bf}
+      .edge{font-size:16px;font-weight:600}
+      .accent{fill:#ff7655}
+      .kicker{font:600 14px 'Courier New',monospace;letter-spacing:1.2px;fill:#ff7655}
+      .link{fill:none;stroke:#ff6947;stroke-width:2.4;marker-end:url(#request)}
+      .return{fill:none;stroke:#f8ecd5;stroke-width:2.4;marker-end:url(#reply)}
+      .icon{fill:none;stroke:#ff7655;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+      .node{fill:#171819;stroke:#484747;stroke-width:1.3}
+    </style>
+  </defs>
+  <rect width="400" height="644" rx="14" fill="#0b0c0d"/>
+  <path d="M22 25Q30 24 31 14Q32 24 40 25Q32 26 31 36Q30 26 22 25" fill="#ff542e"/>
+  <text class="kicker" x="48" y="30">PCP 0.5</text>
+  <path d="M125 25H378" stroke="#3b3b39"/>
+
+  <rect class="node" x="22" y="48" width="356" height="74" rx="10"/>
+  <g class="icon" transform="translate(48 67)">
+    <circle cx="18" cy="10" r="8"/><path d="M3 34c1-8 6-12 15-12s14 4 15 12"/>
+  </g>
+  <text class="name" x="109" y="79">Owner</text>
+  <text class="detail" x="109" y="102">Sets permissions</text>
+  <path class="link" d="M66 122V170"/>
+  <text class="edge accent" x="86" y="153">Shares a scoped link</text>
+
+  <rect class="node" x="22" y="174" width="356" height="74" rx="10"/>
+  <g class="icon" transform="translate(47 193)">
+    <rect x="1" y="3" width="35" height="29" rx="4"/><path d="M1 12h35M7 7.5h.3m5 0h.3M10 18l4 4-4 4m9 0h7"/>
+  </g>
+  <text class="name" x="109" y="205">AI agent</text>
+  <text class="detail" x="109" y="228">Uses its web access</text>
+  <path class="link" d="M66 248V296"/>
+  <text class="edge accent" x="86" y="279">HTTPS GET</text>
+  <path class="return" d="M334 300V252"/>
+  <text class="edge" text-anchor="end" x="317" y="279">Result + NEXT</text>
+
+  <rect x="22" y="300" width="356" height="74" rx="10" fill="#281813" stroke="#ff6947" stroke-width="1.7"/>
+  <g class="icon" transform="translate(47 319)">
+    <rect x="1" y="2" width="36" height="13" rx="3"/><rect x="1" y="21" width="36" height="13" rx="3"/>
+    <path d="M7 8.5h1m0 19H7M19 8.5h11m-11 19h11"/>
+  </g>
+  <text class="name" x="109" y="331">PCP server</text>
+  <text class="detail" x="109" y="354">Checks the grant</text>
+  <path class="link" d="M66 374V422"/>
+  <text class="edge accent" x="86" y="405">Call</text>
+  <path class="return" d="M334 426V378"/>
+  <text class="edge" text-anchor="end" x="317" y="405">Result</text>
+
+  <rect class="node" x="22" y="426" width="356" height="74" rx="10"/>
+  <g class="icon" transform="translate(48 445)">
+    <path d="m1 11 17-9 17 9-17 9zM1 19l17 9 17-9M1 27l17 9 17-9"/>
+  </g>
+  <text class="name" x="109" y="457">Application</text>
+  <text class="detail" x="109" y="480">Reads or updates data</text>
+
+  <path d="M22 521H378" stroke="#474341" stroke-dasharray="4 5"/>
+  <text class="kicker" x="22" y="549">PCP LINK 0.1  /  PROPOSED RELAY</text>
+  <text class="edge" x="22" y="583">AI agent</text>
+  <path class="link" d="M100 577H169" stroke-dasharray="6 5"/>
+  <text class="edge" x="186" y="583">PCP gateway</text>
+  <path class="link" d="M304 577H353Q365 577 365 589V605Q365 617 353 617H339" stroke-dasharray="6 5"/>
+  <text class="edge" x="186" y="623">Bridge (MCP client)</text>
+  <path class="link" d="M170 617H128" stroke-dasharray="6 5"/>
+  <text class="edge" x="22" y="623">MCP server</text>
+</svg>

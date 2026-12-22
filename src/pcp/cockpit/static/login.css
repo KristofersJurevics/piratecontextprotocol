@@ -1,0 +1,36 @@
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{position:static}
+.top{gap:17px}
+.top .brand{margin:0}
+.top span{font-size:14px;color:var(--dim);padding-left:17px;border-left:1px solid var(--line)}
+#theme{margin-left:auto;font-size:21px}
+main.wrap{flex:1;display:grid;align-items:center;justify-content:center;grid-template-columns:1.32fr 1fr;gap:8%;width:min(90%,1020px);padding-block:52px}
+.illustration{aspect-ratio:1;position:relative;mix-blend-mode:var(--blend)}
+.illustration div{background:var(--art) center/contain no-repeat;inset:8% 0 -6%;position:absolute;mask-image:linear-gradient(black 74%,transparent 100%),linear-gradient(90deg,transparent,black 12%,black 87%,transparent);mask-composite:intersect}
+section{min-width:0;max-width:380px}
+section h1{font-size:clamp(50px,5vw,71px);margin:14px 0 4px;line-height:1.12}
+.node{color:var(--dim);font:14px var(--mono);overflow-wrap:anywhere}
+form{margin-top:32px;gap:19px}
+input:not([type=checkbox]){background:var(--paper);height:46px;font-size:16px}
+input[type=checkbox]{margin:0}
+.password{position:relative}
+.password input{padding-right:70px}
+#reveal{position:absolute;right:13px;top:0;bottom:0;color:var(--dim);font-weight:700;font-size:12px}
+form .btn.hot{height:46px;font-size:15px;justify-content:space-between;padding-inline:18px}
+.btn span{font-size:24px;font-weight:400}
+details{margin-top:20px;color:var(--dim);font-size:13px}
+summary{cursor:pointer;list-style:none;width:fit-content}
+summary:hover{color:var(--accent)}
+details p{margin-top:9px;line-height:1.8}
+footer.wrap{margin-top:0}
+@media(max-width:740px){
+ .top{height:62px;flex-wrap:nowrap;gap:12px}
+ .top span{font-size:12px;padding-left:12px}
+ main.wrap{display:block;width:min(88%,390px);padding:32px 0 42px;position:relative}
+ .illustration{position:absolute;width:135px;right:-4%;top:32px}
+ .eyebrow{max-width:70%;font-size:10px}
+ section h1{font-size:48px;margin-top:18px}
+ .node{font-size:13px;max-width:65%}
+ footer.wrap{display:flex}
+}
+@media(max-width:380px){.top span{font-size:10px}.illustration{width:112px;top:44px}.eyebrow i{display:none}}

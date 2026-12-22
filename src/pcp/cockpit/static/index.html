@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Pirate Context Protocol</title>
+  <link rel="icon" href="/_assets/PCP-Logo-09.svg">
+  <link rel="stylesheet" href="/_assets/cockpit.css">
+  <link rel="stylesheet" href="/_assets/server.css">
+  <script src="/_assets/theme.js"></script>
+  <script type="module" src="/_assets/cockpit.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="#server" aria-label="Pirate Context Protocol">
+        <img src="/_assets/PCP-Wordmark.svg" alt="PCP">
+      </a>
+      <nav aria-label="Main" id="primary"></nav>
+      <div class="applications dropdown">
+        <button id="apps-toggle" aria-expanded="false" aria-controls="app-list">Applications
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="app-list" hidden>
+          <a id="open-demo" href="#demo-workspace"><span class="symbol" id="demo-symbol"></span>
+            <span><b>Demo Workspace</b><small>Multi-Agent Workspace</small></span>
+          </a>
+          <div id="installed-apps"></div>
+          <a class="app-tool" href="#install">Install application <span>↗</span></a>
+          <a class="app-tool" href="#create">Create application <span>＋</span></a>
+          <div class="upcoming"><span>PCP → MCP</span><span>Planned</span></div>
+          <div class="upcoming"><span>PCP → Anything</span><span>Planned</span></div>
+        </div>
+      </div>
+      <div class="developer dropdown">
+        <button id="dev-toggle" aria-expanded="false" aria-controls="dev-list">Developer
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="dev-list" hidden>
+          <a href="#playground">NBL Playground</a>
+          <a href="#inspector">Protocol Inspector</a>
+          <a href="#docs">Documentation</a>
+        </div>
+      </div>
+      <div class="utilities">
+        <span id="sample" hidden>Demo</span>
+        <a id="connection" href="#server" class="checking"><i class="light"></i><span>Checking</span></a>
+        <a id="leave-demo" href="/#server" hidden>Exit demo</a>
+        <a id="settings" href="#settings" class="icon" title="Settings" aria-label="Settings"></a>
+        <button id="theme" class="icon" title="Toggle day and night" aria-label="Toggle day and night"></button>
+        <button id="sign-out" class="icon" title="Sign out" aria-label="Sign out" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="banner">
+      <div class="wrap mast">
+        <div class="art" aria-hidden="true">
+          <svg class="orbit" viewBox="0 0 640 300" fill="none" stroke="currentColor">
+            <g stroke-width=".7">
+              <ellipse cx="355" cy="173" rx="281" ry="116" transform="rotate(-16 355 173)"/>
+              <ellipse cx="355" cy="173" rx="254" ry="119" stroke-dasharray="3 5" transform="rotate(19 355 173)"/>
+              <path d="M56 223 593 49M137 108 596 246" stroke-dasharray="2 6"/>
+              <circle cx="345" cy="213" r="200" stroke-dasharray="1 5"/>
+            </g>
+            <g stroke="none" fill="currentColor">
+              <path id="star" d="M0 -12Q1 0 9 0Q1 0 0 12Q-1 0 -9 0Q-1 0 0 -12"/>
+              <use href="#star" transform="translate(103 126) scale(.8)"/>
+              <use href="#star" transform="translate(584 110) scale(1.1)"/>
+              <use href="#star" transform="translate(552 54) scale(.55)"/>
+              <use href="#star" transform="translate(64 186) scale(.5)"/>
+              <circle cx="185" cy="68" r="2"/><circle cx="514" cy="83" r="2"/>
+            </g>
+          </svg>
+          <div class="figure"></div>
+        </div>
+        <div class="intro">
+          <div class="eyebrow"><span class="star">✦</span> <span id="eyeline">Active workspace</span><i></i></div>
+          <h1 id="page-title-main">Pirate Context Protocol</h1>
+          <p id="app-story">Connect any AI agent to anything you control. <strong>All it takes is a link.</strong></p>
+          <div class="context"><button id="switch" aria-haspopup="dialog"><span id="title">Loading…</span></button><span id="version"></span><div id="metrics"></div></div>
+        </div>
+      </div>
+    </section>
+    <div class="wrap content">
+      <div id="access-tabs" hidden>
+        <a href="#links">Link builder</a><a href="#grants">Grants</a><a href="#activity">Activity</a>
+      </div>
+      <div id="pending"></div>
+      <section id="view"><div class="empty">Loading your workspace…</div></section>
+      <section class="future" aria-label="Applications">
+        <div class="protocol-heading">
+          <div class="eyebrow"><span class="star">✦</span> Applications <i></i></div>
+        </div>
+        <div class="bridges">
+          <a class="example-card" id="demo-card" href="#demo-workspace">
+            <div class="sigil" id="workspace-symbol"></div>
+            <div><h3>Demo Workspace</h3><p>Try a multi-agent handoff with sample data.</p></div>
+            <strong>Open ↗</strong>
+          </a>
+          <article>
+            <div class="sigil" id="mcp"></div>
+            <div><h3>PCP <span>→</span> MCP</h3><p>Let an agent open an issue through an MCP tool.</p></div>
+            <small>Planned</small>
+          </article>
+          <article>
+            <div class="sigil" id="anything"></div>
+            <div><h3>PCP <span>→</span> Anything</h3><p>Check stock, book a delivery or run a build.</p></div>
+            <small>Planned</small>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><span>Built on Pirate Context Protocol</span><span class="star">✦</span><span>PCP 0.5 &nbsp; / &nbsp; NBL 0.1</span></footer>
+  <dialog id="dialog" aria-labelledby="modal-title"></dialog>
+  <div role="status" id="toast" hidden></div>
+</body>
+</html>

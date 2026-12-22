@@ -1,0 +1,27 @@
+name: pcp-local
+services:
+  pcp:
+    build: .
+    image: pcp-server:0.5.3
+    user: "1000:1000"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 256m
+    pids_limit: 64
+    init: true
+    ports:
+      - "127.0.0.1:${PCP_HTTP_PORT:-8765}:8765"
+    environment:
+      PCP_DB_PATH: /data/pcp.db
+      PCP_PUBLIC_ORIGIN: http://localhost:${PCP_HTTP_PORT:-8765}
+      PCP_MOUNT_PREFIX: /0.4
+      PCP_MOUNT_PREFIX_V05: /0.5
+      PCP_PREVIEW_GUARD: "1"
+    volumes:
+      - "${PCP_DATA_DIR:-pcp-data}:/data"
+
+volumes:
+  pcp-data:

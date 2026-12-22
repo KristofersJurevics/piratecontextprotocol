@@ -1,0 +1,236 @@
+{
+  "window_utc": [
+    "2026-12-21T20:01:30Z",
+    "2026-12-21T20:05:30Z"
+  ],
+  "scope": "Two manually paired nodes. Selected receipt fields and successful peer observations. Timestamps have different precision. No browser request totals.",
+  "nodes": {
+    "buyer": {
+      "node": "buyer",
+      "state": 3,
+      "outbox_sequence": 3,
+      "receipts": [
+        {
+          "version": 1,
+          "at": "2026-12-21T20:03:12Z",
+          "author": "ChatGPT",
+          "code": "BATCH_EXECUTED"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-21T20:04:01Z",
+          "author": "ChatGPT",
+          "code": "BATCH_EXECUTED"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-21T20:05:06Z",
+          "author": "ChatGPT",
+          "code": "BATCH_EXECUTED"
+        }
+      ],
+      "unavailable": 0,
+      "peer": "dispatch",
+      "pulls": [
+        {
+          "at": "2026-12-21T20:02:55.054224823Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:03:13.891869703Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:03:24.624957303Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:03:35.806900915Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:03:48.985674925Z",
+          "version": 1,
+          "sequence": 1
+        },
+        {
+          "at": "2026-12-21T20:04:03.067301096Z",
+          "version": 1,
+          "sequence": 1
+        },
+        {
+          "at": "2026-12-21T20:04:13.423227398Z",
+          "version": 1,
+          "sequence": 1
+        },
+        {
+          "at": "2026-12-21T20:04:19.849954527Z",
+          "version": 1,
+          "sequence": 1
+        },
+        {
+          "at": "2026-12-21T20:04:26.650724929Z",
+          "version": 2,
+          "sequence": 2
+        },
+        {
+          "at": "2026-12-21T20:05:07.542462758Z",
+          "version": 2,
+          "sequence": 2
+        }
+      ]
+    },
+    "dispatch": {
+      "node": "dispatch",
+      "state": 2,
+      "outbox_sequence": 2,
+      "receipts": [
+        {
+          "version": 1,
+          "at": "2026-12-21T20:03:39Z",
+          "author": "Claude",
+          "code": "BATCH_EXECUTED"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-21T20:04:19Z",
+          "author": "Claude",
+          "code": "BATCH_EXECUTED"
+        }
+      ],
+      "unavailable": 0,
+      "peer": "buyer",
+      "pulls": [
+        {
+          "at": "2026-12-21T20:01:43.544156936Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:01:55.154131646Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:02:02.596043485Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:02:10.087684778Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:02:18.844624075Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:02:27.329133485Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:02:35.776271321Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:02:44.690577702Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:02:53.190528316Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:03:01.670166849Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:03:10.537272328Z",
+          "version": 0,
+          "sequence": 0
+        },
+        {
+          "at": "2026-12-21T20:03:19.007942529Z",
+          "version": 1,
+          "sequence": 1
+        },
+        {
+          "at": "2026-12-21T20:03:27.452520871Z",
+          "version": 1,
+          "sequence": 1
+        },
+        {
+          "at": "2026-12-21T20:03:40.672439372Z",
+          "version": 1,
+          "sequence": 1
+        },
+        {
+          "at": "2026-12-21T20:03:50.966741257Z",
+          "version": 1,
+          "sequence": 1
+        },
+        {
+          "at": "2026-12-21T20:03:58.465559260Z",
+          "version": 1,
+          "sequence": 1
+        },
+        {
+          "at": "2026-12-21T20:04:05.545262248Z",
+          "version": 2,
+          "sequence": 2
+        },
+        {
+          "at": "2026-12-21T20:04:13.034187351Z",
+          "version": 2,
+          "sequence": 2
+        },
+        {
+          "at": "2026-12-21T20:04:27.793643234Z",
+          "version": 2,
+          "sequence": 2
+        },
+        {
+          "at": "2026-12-21T20:04:35.248152909Z",
+          "version": 2,
+          "sequence": 2
+        },
+        {
+          "at": "2026-12-21T20:04:43.705731539Z",
+          "version": 2,
+          "sequence": 2
+        },
+        {
+          "at": "2026-12-21T20:04:50.822256712Z",
+          "version": 2,
+          "sequence": 2
+        },
+        {
+          "at": "2026-12-21T20:04:59.295148563Z",
+          "version": 2,
+          "sequence": 2
+        },
+        {
+          "at": "2026-12-21T20:05:07.190682001Z",
+          "version": 3,
+          "sequence": 3
+        },
+        {
+          "at": "2026-12-21T20:05:15.705739136Z",
+          "version": 3,
+          "sequence": 3
+        }
+      ]
+    }
+  }
+}

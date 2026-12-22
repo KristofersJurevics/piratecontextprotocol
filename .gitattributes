@@ -1,0 +1,7 @@
+# Keep reference files byte-identical across checkouts.
+docs/specification/pcp-0.5-rev4.md -text whitespace=-blank-at-eol
+tests/fixtures/rev4/** -text
+*.sh text eol=lf
+*.webp binary
+*.woff binary
+src/pcp/cockpit/static/*-OFL.txt -text whitespace=-blank-at-eol

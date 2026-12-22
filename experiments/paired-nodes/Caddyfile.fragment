@@ -1,0 +1,6 @@
+		# Two independent PCP nodes, each preserving its own complete raw path.
+		reverse_proxy /pcp/buyer/* pcp-pair-buyer:8765
+		reverse_proxy /pcp/dispatch/* pcp-pair-dispatch:8765
+		reverse_proxy /pcp/case-study pcp-web:8080 {
+			rewrite /
+		}

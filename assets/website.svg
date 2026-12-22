@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="34" viewBox="0 0 94 34" role="img" aria-label="pcp.cx">
+  <rect x=".5" y=".5" width="93" height="33" rx="6" fill="#171a1d" stroke="#4b5158"/>
+  <g transform="translate(12 8)" fill="none" stroke="#ff6847" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7.5"/><ellipse cx="9" cy="9" rx="3" ry="7.5"/><path d="M2 9h14"/></g>
+  <text x="37" y="21.7" fill="#fff6e8" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="13">pcp.cx</text>
+</svg>

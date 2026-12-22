@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="452" viewBox="0 0 900 452" role="img" aria-labelledby="title description">
+  <title id="title">How Pirate Context Protocol works</title>
+  <desc id="description">An owner gives an agent a scoped link. The agent sends a GET request. The PCP server checks the grant, calls the application and returns its result with available actions. A separate dashed path shows the proposed PCP Link relay for selected MCP tools.</desc>
+  <defs>
+    <marker id="request" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 10 6 1 11" stroke="#ff6947" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="reply" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 10 6 1 11" stroke="#f8ecd5" stroke-width="2.25" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#fff2da}
+      .name{font-size:23px;font-weight:700}
+      .detail{font-size:17px;fill:#cec9bf}
+      .edge{font-size:18px;font-weight:600}
+      .accent{fill:#ff7655}
+      .kicker{font:600 14px 'Courier New',monospace;letter-spacing:1.55px;fill:#ff7655}
+      .link{fill:none;stroke:#ff6947;stroke-width:2.4;marker-end:url(#request)}
+      .return{fill:none;stroke:#f8ecd5;stroke-width:2.4;marker-end:url(#reply)}
+      .icon{fill:none;stroke:#ff7655;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+      .node{fill:#171819;stroke:#484747;stroke-width:1.3}
+    </style>
+  </defs>
+
+  <rect width="900" height="452" rx="14" fill="#0b0c0d"/>
+  <path d="M32 25Q40 24 41 14Q42 24 50 25Q42 26 41 36Q40 26 32 25" fill="#ff542e"/>
+  <text class="kicker" x="61" y="30">PCP 0.5</text>
+  <path d="M149 25H868" stroke="#3b3b39"/>
+
+  <!-- Scope and entry. -->
+  <rect class="node" x="32" y="54" width="276" height="86" rx="10"/>
+  <g class="icon" transform="translate(52 78)">
+    <circle cx="18" cy="10" r="8"/><path d="M3 34c1-8 6-12 15-12s14 4 15 12"/>
+  </g>
+  <text class="name" x="104" y="91">Owner</text>
+  <text class="detail" x="104" y="117">Sets permissions</text>
+  <path class="link" d="M70 140V222"/>
+  <text class="edge accent" x="104" y="188">Shares a scoped link</text>
+  <rect class="node" x="32" y="226" width="276" height="86" rx="10"/>
+  <g class="icon" transform="translate(51 251)">
+    <rect x="1" y="3" width="35" height="29" rx="4"/><path d="M1 12h35M7 7.5h.3m5 0h.3M10 18l4 4-4 4m9 0h7"/>
+  </g>
+  <text class="name" x="104" y="263">AI agent</text>
+  <text class="detail" x="104" y="289">Uses its web access</text>
+
+  <!-- One request and the corresponding response. -->
+  <path class="link" d="M308 249H588"/>
+  <text class="edge accent" text-anchor="middle" x="450" y="237">HTTPS GET</text>
+  <path class="return" d="M592 288H312"/>
+  <text class="edge" text-anchor="middle" x="450" y="310">Result + NEXT</text>
+
+  <!-- The application stays under the owner's control. -->
+  <rect class="node" x="592" y="54" width="276" height="86" rx="10"/>
+  <g class="icon" transform="translate(612 78)">
+    <path d="m1 11 17-9 17 9-17 9zM1 19l17 9 17-9M1 27l17 9 17-9"/>
+  </g>
+  <text class="name" x="664" y="91">Application</text>
+  <text class="detail" x="664" y="117">Reads or updates data</text>
+  <path class="link" d="M626 226V144"/>
+  <text class="edge accent" x="640" y="188">Call</text>
+  <path class="return" d="M832 140V222"/>
+  <text class="edge" text-anchor="end" x="817" y="188">Result</text>
+  <rect x="592" y="226" width="276" height="86" rx="10" fill="#281813" stroke="#ff6947" stroke-width="1.7"/>
+  <g class="icon" transform="translate(611 251)">
+    <rect x="1" y="2" width="36" height="13" rx="3"/><rect x="1" y="21" width="36" height="13" rx="3"/>
+    <path d="M7 8.5h1m0 19H7M19 8.5h11m-11 19h11"/>
+  </g>
+  <text class="name" x="664" y="263">PCP server</text>
+  <text class="detail" x="664" y="289">Checks the grant</text>
+
+  <!-- Separate design track. Arrows trace an approved tool request, not connection setup. -->
+  <path d="M32 342H868" stroke="#474341" stroke-dasharray="4 5"/>
+  <text class="kicker" x="32" y="373">PCP LINK 0.1  /  PROPOSED RELAY</text>
+  <text class="edge" x="32" y="418">AI agent</text>
+  <path class="link" d="M122 412H220" stroke-dasharray="6 5"/>
+  <text class="edge" x="238" y="418">PCP gateway</text>
+  <path class="link" d="M369 412H461" stroke-dasharray="6 5"/>
+  <text class="edge" x="478" y="418">Bridge <tspan class="detail">(MCP client)</tspan></text>
+  <path class="link" d="M659 412H744" stroke-dasharray="6 5"/>
+  <text class="edge" text-anchor="end" x="868" y="418">MCP server</text>
+</svg>

@@ -1,0 +1,50 @@
+x-node: &node
+  image: pcp-server:0.5.3
+  command: ["python", "/lab/node.py", "serve"]
+  user: "1000:1000"
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 64
+  mem_limit: 192m
+  logging:
+    driver: local
+    options: {max-size: "2m", max-file: "2"}
+  healthcheck:
+    test: ["CMD", "python", "-c", "import os, urllib.request as u; [u.urlopen('http://'+a+'/healthz',timeout=3).close() for a in ('127.0.0.1:8765','pair-'+os.environ['PAIR_NODE']+'-internal:8766')]"]
+    interval: 20s
+    start_period: 5s
+    retries: 3
+x-settings: &settings
+  PCP_DB_PATH: /data/pcp.db
+  PCP_PUBLIC_ORIGIN: "${PAIR_ORIGIN:?Supply the public origin}"
+  PAIR_TTL: "${PAIR_TTL:-172800}"
+  PCP_HANDOVER_LINKS: "0"
+  PCP_X_ROBOTS_TAG: "noindex, nofollow, noarchive"
+services:
+  buyer:
+    <<: *node
+    environment:
+      <<: *settings
+      PAIR_NODE: buyer
+      PCP_MOUNT_PREFIX: /pcp/buyer/0.4
+      PCP_MOUNT_PREFIX_V05: /pcp/buyer/0.5
+    volumes: ["./node.py:/lab/node.py:ro","./exchange:/lab/exchange:ro","./data/buyer:/data"]
+    networks:
+      pair: {aliases: [pair-buyer-internal]}
+  dispatch:
+    <<: *node
+    environment:
+      <<: *settings
+      PAIR_NODE: dispatch
+      PCP_MOUNT_PREFIX: /pcp/dispatch/0.4
+      PCP_MOUNT_PREFIX_V05: /pcp/dispatch/0.5
+    volumes: ["./node.py:/lab/node.py:ro","./exchange:/lab/exchange:ro","./data/dispatch:/data"]
+    networks:
+      pair: {aliases: [pair-dispatch-internal]}
+networks:
+  pair:
+    internal: true

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sign in · Pirate Context Protocol</title>
+  <link rel="icon" href="/pcp/admin/_assets/PCP-Logo-09.svg">
+  <link rel="stylesheet" href="/pcp/admin/_assets/cockpit.css">
+  <link rel="stylesheet" href="/pcp/admin/_assets/login.css">
+  <script src="/pcp/admin/_assets/theme.js"></script>
+  <script type="module" src="/pcp/admin/_assets/login.js"></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><img src="/pcp/admin/_assets/PCP-Wordmark.svg" alt="PCP"></div>
+    <span>Pirate Context Protocol</span>
+    <button id="theme" class="icon" title="Toggle day and night" aria-label="Toggle day and night"></button>
+  </div></header>
+  <main class="wrap">
+    <div class="illustration" aria-hidden="true">
+      <div></div>
+    </div>
+    <section>
+      <div class="eyebrow"><span class="star">✦</span> Node administration <i></i></div>
+      <h1>Sign in</h1>
+      <p class="node"><span id="host"></span></p>
+      <form method="post" action="/pcp/admin/login">
+        <label>Username<input name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="64" required autofocus></label>
+        <label>Password
+          <span class="password">
+            <input id="password" type="password" name="password" autocomplete="current-password" maxlength="1024" required>
+            <button type="button" aria-controls="password" aria-label="Show password" id="reveal">Show</button>
+          </span>
+        </label>
+        <label><input type="checkbox" name="remember">Keep me signed in for 30 days</label>
+        <div class="error" role="alert"></div>
+        <button type="submit" class="btn hot">Sign in <span>→</span></button>
+      </form>
+      <details>
+        <summary>Forgot your password?</summary>
+        <p>Run <code>pcp admin reset-password</code> on this node. Resetting the password signs out all sessions.</p>
+      </details>
+      <noscript>Enable JavaScript to sign in.</noscript>
+    </section>
+  </main>
+  <footer class="wrap"><span>PCP 0.5 &nbsp; / &nbsp; NBL 0.1</span><span class="star">✦</span><span>Owner access</span></footer>
+</body>
+</html>

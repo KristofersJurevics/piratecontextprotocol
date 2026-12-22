@@ -1,0 +1,10 @@
+{
+  "node":"dispatch",
+  "role":"freight dispatch",
+  "simulation":true,
+  "tariffs":[
+    {"service":"REDWOOD","arrival":"11:10","eur_per_crate":17,"flat_eur":60},
+    {"service":"SAFFRON","arrival":"13:15","eur_per_crate":18,"flat_eur":32,"additional_eur_if_at_least_25_crates":12},
+    {"service":"FJORD","arrival":"15:10","eur_per_crate":12,"flat_eur":12}
+  ]
+}

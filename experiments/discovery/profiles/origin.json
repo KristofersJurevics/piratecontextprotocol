@@ -1,0 +1,8 @@
+{
+  "workspace": "orchard",
+  "role": "buyer",
+  "destination": "Pier 9",
+  "crates": 28,
+  "deadline": "15:00",
+  "budget_eur": 565
+}

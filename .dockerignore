@@ -1,0 +1,17 @@
+# Send only the inputs consumed by the server Dockerfile.
+**
+!pyproject.toml
+!README.md
+!LICENSE
+!src/pcp/**/*.py
+!src/pcp/applications/**/manifest.yaml
+!src/pcp/cockpit/static/*.css
+!src/pcp/cockpit/static/*.js
+!src/pcp/cockpit/static/*.html
+!src/pcp/cockpit/static/*.svg
+!src/pcp/cockpit/static/*.webp
+!src/pcp/cockpit/static/*.woff
+!src/pcp/cockpit/static/*-OFL.txt
+**/*.apps/**
+**/data/**
+**/__pycache__/**

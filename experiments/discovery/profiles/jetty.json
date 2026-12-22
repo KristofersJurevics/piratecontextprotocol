@@ -1,0 +1,11 @@
+{
+  "workspace": "jetty",
+  "role": "carrier",
+  "destination": "Pier 9",
+  "rates": {
+    "swift": {"capacity": 40, "arrival": "12:20", "unit": 18, "flat": 30},
+    "gull": {"capacity": 30, "arrival": "14:35", "unit": 16, "flat": 45},
+    "breeze": {"capacity": 18, "arrival": "12:00", "unit": 13, "flat": 43},
+    "lark": {"capacity": 36, "arrival": "15:30", "unit": 14, "flat": 30}
+  }
+}

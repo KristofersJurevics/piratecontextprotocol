@@ -1,0 +1,249 @@
+"""LP 0.1 Rev.4 F01–F03. Isolated DBs and separately authenticated agent reads."""
+
+from __future__ import annotations
+
+import json
+from urllib.parse import urlsplit
+
+import pytest
+from fastapi.testclient import TestClient
+
+from pcp import lp
+from pcp.app import create_app
+from pcp.cli import main
+from pcp.config import Settings
+from pcp.handover import mask_path_for_log
+from pcp.identifiers import generate_nonce
+from pcp.nbl.registry import ALL_BASIC_V05_MODULES, READER_V05_MODULES
+from pcp.storage import GrantScope, Storage
+
+READ = READER_V05_MODULES + (lp.DISCOVERY,)
+FED = READ + (lp.FEDERATION,)
+WRITE = ALL_BASIC_V05_MODULES + (lp.DISCOVERY, lp.FEDERATION)
+MD = {"Accept": "text/markdown"}
+
+
+def profile(name, **overrides):
+    return (
+        dict(
+            directory="urn:lab:trial",
+            workspace=name,
+            node=name + "-1",
+            epoch=1,
+            role="primary",
+            services=[{"name": "freight", "description": "Crates", "attributes": {"max_crates": 22}}],
+        )
+        | overrides
+    )
+
+
+def instance(tmp_path, name):
+    cfg = Settings(db_path=tmp_path / (name + ".db"), mount_prefix="/pcp/0.4")
+    db = Storage(cfg.db_path)
+    ws = db.create_workspace(slug=name, name=name, config={"lp": profile(name)})
+    return (
+        db,
+        ws,
+        TestClient(create_app(cfg, storage=db), base_url="https://" + name + ".example", headers=MD),
+    )
+
+
+def grant(db, ws, modules, **kwargs):
+    cap, rec = db.create_grant(ws.id, modules=modules, protocol_version="0.5", **kwargs)
+    return "/pcp/0.5/" + cap, rec
+
+
+def test_f01_readonly_and_gates(tmp_path):
+    db, ws, c = instance(tmp_path, "blue")
+    base, g = grant(db, ws, READ)
+    page = c.get(base)
+    assert "LP_NODE" in page.text and "LP_DIRECTORY" not in page.text
+    for part in ("/lp/node", "/s/" + generate_nonce() + "/lp/node"):
+        r = c.get(base + part)
+        assert r.status_code == 200 and "DIRECTORY: urn:lab:trial" in r.text and "EPOCH: 1" in r.text
+        assert 'SERVICE: {"name":"freight"' in r.text
+        for word in (" · WRITE", "NONCES:", "/n/", "core.write", "nbl.batch"):
+            assert word not in r.text
+    assert c.get(base + "/lp/directory").status_code == 404
+    assert c.get(base + "/lp/resolve/blue").status_code == 404
+    assert c.get(grant(db, ws, READER_V05_MODULES)[0] + "/lp/node").status_code == 404
+    assert c.get(base.replace("0.5", "0.4") + "/lp/node").status_code == 404
+    assert c.get(base + "/lp/node", headers={"User-Agent": "Slackbot"}).status_code == 204
+    assert c.head(base + "/lp/node").content == b""
+    db.revoke_grant(str(g.id))
+    assert c.get(base + "/lp/node").status_code == 404
+    with pytest.raises(ValueError):
+        grant(db, ws, READER_V05_MODULES + (lp.FEDERATION,))
+    with pytest.raises(ValueError):
+        db.create_grant(ws.id, modules=READ, protocol_version="0.4")
+
+
+@pytest.fixture
+def pair(tmp_path, monkeypatch):
+    a, ws, ca = instance(tmp_path, "blue")
+    b, other, cb = instance(tmp_path, "green")
+    for db, workspace, c in ((a, ws, ca), (b, other, cb)):
+        db.set_next_id(workspace.id, "note", 17)
+        w, _ = grant(db, workspace, WRITE)
+        assert c.get(w + "/n/" + generate_nonce() + "/b/note/add/" + workspace.slug).status_code == 200
+    local, _ = grant(a, ws, FED)
+    external, export = grant(b, other, READ, scope=GrantScope(allowed_note_ids=frozenset({17})))
+    url = "https://green.example" + external
+    contact = dict(workspace="green", node="green-1", role="primary", epoch=1, entry=url)
+    a.set_workspace_config(ws.id, {"lp": profile("blue", contacts=[contact])})
+    calls = []
+
+    def fetch(entry, path):
+        calls.append(path)
+        assert urlsplit(entry).hostname == "green.example"
+        r = cb.get(urlsplit(entry).path + path)
+        if r.status_code != 200:
+            raise ValueError
+        return lp.rows_from_markdown(r.text)
+
+    monkeypatch.setattr(lp, "fetch", fetch)
+    yield a, ws, ca, local, b, other, export, contact, calls
+
+
+def test_f02_qualified_ref_and_bare_local(pair):
+    db, ws, c, base, remote, other, export, contact, calls = pair
+    for ref in ("note.17", "blue:note.17"):
+        r = c.get(base + "/lp/resolve/" + ref)
+        assert "REFERENCE: blue:note.17" in r.text and '"text":"blue"' in r.text
+    assert not calls
+    assert "LP_DIRECTORY" in c.get(base).text
+    page = c.get(base + "/s/" + generate_nonce() + "/lp/directory")
+    assert page.status_code == 200 and "WORKSPACE: green" in page.text and "WORKSPACE: blue" in page.text
+    assert contact["entry"].split("/")[-1] not in page.text
+    assert c.get(base + "/lp/resolve/green").status_code == 200
+    r = c.get(base + "/lp/resolve/green:note.17")
+    assert "REFERENCE: green:note.17" in r.text and '"text":"green"' in r.text
+    assert "TYPE: note | ID: 17 | REVISION: 1" in r.text
+    assert c.get(base + "/lp/resolve/green:note.18").status_code == 404
+    assert c.get(base + "/lp/resolve/unknown:note.17").status_code == 404
+    assert "UNRESOLVED" in c.get(base + "/lp/resolve/unknown").text
+    assert c.get(base + "/lp/record/green:note.17").status_code == 404
+    assert c.get(base + "/lp/resolve/green:note.9999999999999999999").status_code == 404
+    assert contact["entry"].split("/")[-1] not in r.text
+    r = c.get(base + "/lp/directory", headers={"User-Agent": "Google", "Accept": "text/html"})
+    assert "WORKSPACE: green" in r.text and "href=" not in r.text
+    remote.revoke_grant(str(export.id))
+    r = c.get(base + "/lp/directory", headers={"User-Agent": "Google", "Accept": "text/html"})
+    assert "UNRESOLVED" in r.text and "PARTIAL" in r.text
+    assert c.get(base + "/lp/resolve/green:note.17").status_code == 404
+    assert db.get_workspace_version(ws.id) == remote.get_workspace_version(other.id) == 1
+
+
+def test_f03_conflict_no_remote_request_and_no_local_write(pair):
+    db, ws, c, base, _, _, _, contact, calls = pair
+    duplicate = contact | {"node": "green-alt"}
+    db.set_workspace_config(ws.id, {"lp": profile("blue", contacts=[contact, duplicate])})
+    for suffix in ("/lp/resolve/green:note.17", "/lp/directory"):
+        r = c.get(base + suffix)
+        assert r.status_code == 409 and "AUTHORITY_CONFLICT" in r.text
+    assert not calls
+    rival = contact | {"workspace": "blue"}
+    db.set_workspace_config(ws.id, {"lp": profile("blue", contacts=[rival])})
+    w, _ = grant(db, ws, WRITE)
+    res = c.get(w + "/n/" + generate_nonce() + "/b/note/add/never")
+    assert res.status_code == 409 and "AUTHORITY_CONFLICT" in res.text
+    assert db.get_workspace_version(ws.id) == 1
+
+
+@pytest.mark.parametrize(
+    "change", [{"directory": "urn:other"}, {"node": "moved"}, {"epoch": 2}, {"role": "replica"}]
+)
+def test_mismatched_destination_is_unresolved(pair, change):
+    _, _, c, base, b, ws, _, _, _ = pair
+    b.set_workspace_config(ws.id, {"lp": profile("green", **change)})
+    assert "UNRESOLVED" in c.get(base + "/lp/resolve/green:note.17").text
+
+
+def test_no_stale_fallback_or_redirect(pair):
+    db, ws, c, base, _, _, _, contact, calls = pair
+    db.set_workspace_config(
+        ws.id, {"lp": profile("blue", contacts=[contact, contact | {"epoch": 2, "entry": None}])}
+    )
+    assert "UNRESOLVED" in c.get(base + "/lp/resolve/green").text
+    assert not calls
+    assert "note.17" not in mask_path_for_log(base + "/lp/resolve/green:note.17")
+    for suffix in ("?test=1", "/help", "#x"):
+        with pytest.raises(ValueError):
+            lp.endpoint(contact["entry"] + suffix)
+
+
+def test_cli_profile_and_opt_in(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("PCP_DB_PATH", str(tmp_path / "local.db"))
+    assert main(["workspace", "create", "--slug", "blue", "--name", "Blue"]) == 0
+    args = ["grant", "create", "--workspace", "blue", "--lp", "federation", "--profile", "read"]
+    assert main(args) == 1
+    f = tmp_path / "node.json"
+    f.write_text(json.dumps(profile("blue")))
+    assert main(["lp", "configure", "--workspace", "blue", "--file", str(f)]) == 0
+    assert main(args) == 0
+    assert "lp.discovery lp.federation" in capsys.readouterr().out
+
+
+def test_regular_grants_remain_local_and_private(pair):
+    db, ws, c, base, remote, other, _, contact, calls = pair
+    path, _ = grant(db, ws, ALL_BASIC_V05_MODULES)
+    assert c.get(path + "/lp/node").status_code == 404
+    assert "LP_RECORD" not in c.get(path).text
+    assert "NOTE_CREATED" in c.get(path + "/n/" + generate_nonce() + "/b/note/add/local").text
+    assert not calls
+    assert "note.18" in c.get(path + "/read/note/18").text
+    write_peer, _ = grant(remote, other, WRITE)
+    member = contact | {"entry": "https://green.example" + write_peer}
+    db.set_workspace_config(ws.id, {"lp": profile("blue", contacts=[member])})
+    assert "UNRESOLVED" in c.get(base + "/lp/resolve/green").text
+
+
+def test_revisions_and_scoped_record_read(tmp_path):
+    db, ws, c = instance(tmp_path, "blue")
+    w, _ = grant(db, ws, WRITE)
+    limited, _ = grant(db, ws, READ, scope=GrantScope(allowed_task_ids=frozenset()))
+
+    def run(program):
+        assert c.get(w + "/n/" + generate_nonce() + "/b/" + program).status_code == 200
+
+    run("task/add/Review/--/dd/post/Check")
+    assert c.get(limited + "/lp/record/task.1").status_code == 404
+    for target in ("task.1", "dd.1"):
+        assert "REVISION: 1" in c.get(w + "/lp/record/" + target).text
+    run("task/done/1/--/dd/claim/1")
+    for target in ("task.1", "dd.1"):
+        assert "REVISION: 2" in c.get(w + "/lp/record/" + target).text
+
+
+def test_provider_rechecks_capacity_after_quote(tmp_path, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from pcp.applications.loader import load_package
+    from pcp.applications.runtime import Refused
+
+    lab = Path(__file__).resolve().parents[1] / "experiments" / "discovery"
+    monkeypatch.setenv("FREIGHT_BRIEF", str(lab / "profiles" / "jetty.json"))
+    handler = load_package(lab / "freight").handlers["freight/book"].function
+    outgoing = {"events": [{"kind": "quote", "order": "trial", "to": "orchard"}]}
+    data = {"events": outgoing["events"], "remaining": {"swift": 40, "gull": None, "breeze": 18, "lark": 36}}
+    incoming = [
+        {"kind": "request", "destination": "Pier 9", "crates": 28, "deadline": "15:00"},
+        {"kind": "accept", "service": "gull", "crates": 28, "arrival": "14:35", "eur": 493},
+    ]
+    for item in incoming:
+        item.update({"order": "trial", "from": "orchard", "to": "jetty"})
+    directory = SimpleNamespace(
+        export=lambda name: (SimpleNamespace(state=2, epoch=1), {"workspace": name, "events": incoming})
+    )
+    context = SimpleNamespace(federation=directory, get=data.get, set=data.__setitem__)
+    for left, error in [(None, "CAPACITY_UNKNOWN"), (27, "INSUFFICIENT_CAPACITY")]:
+        data["remaining"]["gull"] = left
+        with pytest.raises(Refused, match=error):
+            handler("trial", context)
+        assert len(data["events"]) == 1
+        assert data["remaining"]["gull"] == left
+    data["remaining"]["gull"] = 30
+    result = handler("trial", context)
+    assert result["published"]["booking"].startswith("bk_")
+    assert data["remaining"]["gull"] == 2

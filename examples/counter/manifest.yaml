@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../kit/manifest.schema.json
+interface: "0.1"
+id: counter
+name: Counter
+version: "1.0"
+pcp: "0.5"
+operations:
+  - {name: counter/get, effect: READ, handler: value}
+  - {name: counter/inc, effect: WRITE, handler: increment}
+landing_page:
+  title: Crew counter
+  fields: [count]
+next:
+  - {key: INCREMENT, caption: Add one, operation: counter/inc}

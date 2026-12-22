@@ -1,0 +1,54 @@
+interface: "0.1"
+id: freight
+name: Freight discovery
+version: "1.0"
+pcp: "0.5"
+operations:
+  - name: freight/outbox
+    effect: READ
+    handler: outbox
+    summary: Read this workspace's published events. Each partner can read only events addressed to it.
+  - name: freight/brief
+    effect: READ
+    handler: brief
+    summary: Read the private requirements or current capacity on this node.
+  - name: freight/inbox
+    effect: READ
+    handler: inbox
+    summary: Fetch incoming events now. Poll again while waiting. Remote versions are independent.
+  - name: freight/request
+    effect: WRITE
+    parameters: {provider_workspace: TEXT, order: KEY}
+    handler: request
+    summary: Select an eligible primary workspace from the directory. Use a fresh lowercase order code starting with a letter. Withholds the budget.
+  - name: freight/quote
+    effect: WRITE
+    parameters: {order: KEY}
+    handler: quote
+    summary: Publish prices, arrival times and available space for an incoming order. Does not reserve space.
+  - name: freight/accept
+    effect: WRITE
+    parameters: {order: KEY, service: KEY}
+    handler: accept
+    summary: Choose one feasible offer by its lowercase service code.
+  - name: freight/book
+    effect: WRITE
+    parameters: {order: KEY}
+    handler: book
+    summary: Verify acceptance, reserve the full quantity and issue a simulated booking reference in one transaction.
+  - name: freight/ack
+    effect: WRITE
+    parameters: {order: KEY, booking: KEY}
+    handler: ack
+    summary: Acknowledge the exact reference from the incoming reservation.
+landing_page:
+  title: Freight discovery · simulated orders
+  operation: freight/outbox
+  fields: [workspace, events]
+next:
+  - key: BRIEF
+    caption: Read my private brief
+    operation: freight/brief
+  - key: INBOX
+    caption: Check for replies
+    operation: freight/inbox

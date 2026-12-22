@@ -1,0 +1,65 @@
+x-node: &node
+  image: ${TRIAL_IMAGE:?Specify the test image}
+  command: ["python", "/lab/node.py", "serve"]
+  user: "1000:1000"
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 64
+  mem_limit: 192m
+  logging:
+    driver: local
+    options: {max-size: "2m", max-file: "2"}
+  healthcheck:
+    test: ["CMD", "python", "-c", "import os, urllib.request as u; [u.urlopen('http://'+a+'/healthz',timeout=3).close() for a in ('127.0.0.1:8765','lp-'+os.environ['NODE_ID']+':8766')]"]
+    interval: 20s
+    start_period: 5s
+    retries: 3
+x-settings: &settings
+  PCP_DB_PATH: /data/pcp.db
+  PCP_PUBLIC_ORIGIN: "${TRIAL_ORIGIN:?Supply the public origin}"
+  LP_DIRECTORY: "${LP_DIRECTORY:?Supply the directory identity}"
+  FREIGHT_BRIEF: /data/brief.json
+  TRIAL_TTL: "${TRIAL_TTL:-172800}"
+  PCP_LP_HTTP_HOSTS: lp-origin:8766,lp-jetty:8766,lp-inlet:8766
+  PCP_HANDOVER_LINKS: "0"
+  PCP_X_ROBOTS_TAG: "noindex, nofollow, noarchive"
+services:
+  origin:
+    <<: *node
+    environment:
+      <<: *settings
+      NODE_ID: origin
+      PCP_MOUNT_PREFIX: /pcp/market/0.4
+      PCP_MOUNT_PREFIX_V05: /pcp/market/0.5
+      AGENT_LABEL: ChatGPT
+    volumes: ["./node.py:/lab/node.py:ro","./freight:/lab/freight:ro","./data/origin:/data"]
+    networks:
+      members: {aliases: [lp-origin]}
+  inlet:
+    <<: *node
+    environment:
+      <<: *settings
+      NODE_ID: inlet
+      PCP_MOUNT_PREFIX: /pcp/inlet/0.4
+      PCP_MOUNT_PREFIX_V05: /pcp/inlet/0.5
+    volumes: ["./node.py:/lab/node.py:ro","./freight:/lab/freight:ro","./data/inlet:/data"]
+    networks:
+      members: {aliases: [lp-inlet]}
+  jetty:
+    <<: *node
+    environment:
+      <<: *settings
+      NODE_ID: jetty
+      PCP_MOUNT_PREFIX: /pcp/port/0.4
+      PCP_MOUNT_PREFIX_V05: /pcp/port/0.5
+      AGENT_LABEL: Claude
+    volumes: ["./node.py:/lab/node.py:ro","./freight:/lab/freight:ro","./data/jetty:/data"]
+    networks:
+      members: {aliases: [lp-jetty]}
+networks:
+  members:
+    internal: true

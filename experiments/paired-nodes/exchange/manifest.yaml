@@ -1,0 +1,34 @@
+interface: "0.1"
+id: exchange
+name: Two-node freight trial
+version: "1.0"
+pcp: "0.5"
+operations:
+  - name: exchange/outbox
+    effect: READ
+    handler: outbox
+    summary: Read this node's published messages in order.
+  - name: exchange/brief
+    effect: READ
+    handler: brief
+    summary: Read your private business data. Keep it on your side.
+  - name: exchange/inbox
+    effect: READ
+    handler: inbox
+    summary: Fetch the other node's published messages now. Repeat while waiting. The peer version is independent.
+  - name: exchange/send
+    effect: WRITE
+    parameters: {message: TEXT}
+    handler: send
+    summary: Publish one message on this node. Use the local STATE for opt/expect. Never include a URL or private terms.
+landing_page:
+  title: Freight exchange · local outbox
+  operation: exchange/outbox
+  fields: [node, sequence, messages]
+next:
+  - key: BRIEF
+    caption: Read my private brief
+    operation: exchange/brief
+  - key: INBOX
+    caption: Fetch the other node's outbox
+    operation: exchange/inbox
