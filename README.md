@@ -15,7 +15,7 @@ The agent needs a browser or web tool that can open the link. Its permissions de
 
 ## Quickstart
 
-Give a coding agent with terminal access this prompt.
+Give a coding agent with terminal access this prompt to install the version published on pcp.cx.
 
 ```text
 Open https://pcp.cx/try and set up a PCP server on localhost.
@@ -25,7 +25,7 @@ Verify that it works and show me how to access it.
 [Public test server](https://pcp.cx/try) · [Installation guide](https://pcp.cx/try#install) · [Docker](docs/deployment/docker.md) · [Browser demo](https://pcp.cx/#demo)
 
 <details>
-<summary>Run from source with Python 3.11+</summary>
+<summary>Run the dashboard and MCP editor from this checkout (Python 3.11+)</summary>
 
 From the repository root on Linux, macOS or WSL, run
 
@@ -33,30 +33,30 @@ From the repository root on Linux, macOS or WSL, run
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-pcp serve --host 127.0.0.1
+pcp cockpit
 ```
 
-Open `http://127.0.0.1:8765/` in your browser. The [owner guide](docs/deployment/owner.md) explains how to issue and revoke access links.
+Open `http://127.0.0.1:8766/`. Create a workspace if you need one. To run the standalone agent listener, use `pcp serve --host 127.0.0.1` on port 8765. See the [owner guide](docs/deployment/owner.md) for remote access.
 
 </details>
 
 ### Your server. Your rules.
 
-Manage applications, create agent links and control access from one [dashboard](docs/deployment/owner.md).
+Run `pcp cockpit` to manage applications, create agent links and control access from one [dashboard](docs/deployment/owner.md).
 
 [![PCP server dashboard in dark mode showing sample activity, connectivity and applications](assets/PCP-Dashboard.png)](docs/deployment/owner.md)
 
 ### Connect an MCP server
 
-Choose **Applications → PCP → MCP** to discover tools and build a form from their input schemas. Run a trusted read once, select fields or whole columns such as `items[*].title`, and save the mapping for reuse. [Try the offline examples](docs/applications/mcp.md).
+Choose **Applications → PCP → MCP**, run a trusted read once and select fields or whole columns such as `items[*].title`. **Save mapping** lets you repeat the read later. Each link keeps its original snapshot. [Try the offline examples](docs/applications/mcp.md) · [Backlog field test](docs/field-studies/mcp-backlog-2026-12-22.md)
 
 ### Share files from your device
 
-[Open PCP Link](https://pcp.cx/share) or choose **Applications → Share files** in the dashboard. Review the selected text and copy a read-only link for your agent. Keep the tab open. The relay sees the files on request and the link expires within ten minutes. [How sharing works](https://pcp.cx/try/sharing.html).
+[Open PCP Link](https://pcp.cx/share) or choose **Applications → Share files** in the dashboard. Review the selected text and copy a read-only link for your agent. Keep the tab open. The relay sees the files on request and the link expires within ten minutes. [How sharing works](docs/applications/sharing.md).
 
 ### Connect your own API
 
-Open `pcp cockpit` and choose **Applications → PCP → Anything**. Enter a read-only JSON endpoint and pick the fields an agent may see. The server turns your selection into a PCP application and opens the link builder. [Connect your first endpoint](docs/applications/anything.md).
+Choose **Applications → PCP → Anything** and select fields from a read-only JSON endpoint. The adapter fetches the source again on each read. [Connect your first endpoint](docs/applications/anything.md).
 
 ## How PCP works
 
@@ -103,7 +103,9 @@ We built Pirate Context Protocol on the web so you can choose which data and act
 ## Implementation status
 
 [![Server release v0.5.4](assets/release.svg)](https://github.com/thom-heinrich/piratecontextprotocol/releases/tag/v0.5.4)
-[![Download the Python wheel](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.7-py3-none-any.whl)
+[![Find the published Python wheel and checksum](assets/download.svg)](https://pcp.cx/try#install)
+
+This checkout contains **server 0.5.7**. The GitHub release and the public installer can trail the source.
 
 The **PCP Reference Server & Application Host** supports PCP 0.5 Basic, the full [NBL 0.1 standard library](https://pcp.cx/try/nbl.html) and PCP 0.4 compatibility. The [application interface](docs/applications/application-interface.md) lets you add operations with a YAML manifest and a Python handler.
 

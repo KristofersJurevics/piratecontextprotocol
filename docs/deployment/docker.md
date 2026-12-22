@@ -34,6 +34,8 @@ Build the image specified in [the deployment file](../../deploy/caddy/compose.ya
 
 Verify the public `/pcp/0.5/healthz` and a read grant through the proxy. Preserve the raw path and original origin. Keep grant paths, handover tokens and user text out of proxy logs. An optional [owner account](owner.md) enables the human interface under `/pcp/admin`.
 
-## Outbound access for PCP → Anything
+## Connecting external services
 
-The Caddy template keeps the reverse proxy on the private network and adds a separate outbound network for API reads. No additional host ports are published. To connect an internal HTTP service, attach the service on a network reachable by the node and set `PCP_ANYTHING_ORIGINS` to its exact origin, such as `http://inventory:8080`. Public HTTPS endpoints need no such setting. See the [adapter guide](https://pcp.cx/try/anything.html).
+The Caddy template keeps the reverse proxy on the private network and adds a separate outbound network for API reads. No additional host ports are published. To connect an internal HTTP service, attach the service on a network reachable by the node and set `PCP_ANYTHING_ORIGINS` to its exact origin, such as `http://inventory:8080`. Public HTTPS endpoints need no such setting. See the [JSON adapter guide](../applications/anything.md).
+
+For [MCP snapshots](../applications/mcp.md), the container serving the owner dashboard must be able to reach the MCP endpoint. Both Compose templates accept `PCP_MCP_ORIGINS` for private destinations. For example, set `PCP_MCP_ORIGINS=https://tools.example.org:8443` in the Compose environment and enter `https://tools.example.org:8443/mcp` in the dashboard. Use an origin without a path in the environment. The container must trust the TLS certificate. Plain HTTP is limited to explicitly enabled loopback origins. Inside Docker, `127.0.0.1` refers to that container.

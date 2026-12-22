@@ -53,6 +53,7 @@ Open the Entry URL and check for `Hello, Alex!`. Append `/help` to see your comm
 
 - [Interface reference](../docs/applications/application-interface.md) explains the manifest, handler signatures, permissions and retries. The optional [editor schema](manifest.schema.json) checks structure. The CLI also checks operation references, types and Python handlers.
 - [PCP → Anything](../docs/applications/anything.md) connects JSON endpoints without custom code.
+- [PCP → MCP](../docs/applications/mcp.md) walks through an offline read, reusable mappings and sharing a snapshot. The [Backlog field test](../docs/field-studies/mcp-backlog-2026-12-22.md) compares links issued before and after the data changed.
 - [Node administration](../docs/deployment/owner.md) covers the optional human login. Agents keep using GET links.
 - [Live collaboration](LIVE.md) gives separate prompts, expected observations and failure cases.
 - [Field report](../docs/field-studies/browser-pair-2026-12-21.md) includes a recorded run with independent browser observations and server receipts.

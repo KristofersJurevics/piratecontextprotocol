@@ -2,6 +2,18 @@
 
 The [protocol specification](../specification/pcp-0.5-rev4.md) defines the profiles. These notes describe the Python implementation in this repository.
 
+## Choosing an application
+
+| Source | When PCP contacts it | What a reader gets |
+| --- | --- | --- |
+| [MCP server](mcp.md) | The owner discovers tools and approves a read. | Selected values from the capture, including any chosen columns. Reopening the link reads the same data. |
+| [JSON endpoint](anything.md) | The node requests the endpoint on each application read. | The selected fields from the response. |
+| [Local files](sharing.md) | The relay requests the reviewed text from the sharing process when the link is opened. | A fixed copy while the share remains active, for up to ten minutes. |
+
+The MCP form is generated from the tool schema. The [Backlog field test](../field-studies/mcp-backlog-2026-12-22.md) shows how a reusable mapping produced two distinct snapshots using the same filter.
+
+## Server internals
+
 - **Dual-version HTTP layer**
   - Mounts `/pcp/0.5/{cap}` (PCP 0.5 Basic) and `/pcp/0.4/{cap}` (PCP 0.4 legacy compatibility) side-by-side without cross-version redirects.
   - Self-describing public root "Agent Quickstart" page (`/`, `/pcp`, `/pcp/0.5`, `/pcp/0.4`).

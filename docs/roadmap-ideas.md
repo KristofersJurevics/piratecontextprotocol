@@ -25,10 +25,10 @@ or implied by the current protocol specification.
    intentionally has no capability context; scoped `/help` does — and already
    publishes a machine-readable protocol header block using the Rev. 4 §81.1
    `BATCH_ROUTE` vocabulary.)
-6. **MCP bridge alongside URL transport** — plain HTTP GET remains the lowest
-   common denominator for locked-down web chats without connectors, while **PCP
-   Link 0.1** (Rev. 4 Part IV) specifies the complementary MCP bridge and relay
-   track for richer runtimes.
+6. **Live MCP calls**. The [snapshot adapter](applications/mcp.md) lets the owner
+   run a tool and share selected fields. The proposed PCP Link bridge (Rev. 4
+   Part IV) would let an agent request a new call with approved inputs.
+   Job tracking, confirmation and recovery after a lost response remain open.
 7. **Permissionless A2A governance** — discovery, identity, rate-limiting, and
    spam protection for cross-node agent-to-agent workflows (extending the
    Liberation Protocol 0.1 module map in Rev. 4 Part III).

@@ -33,4 +33,4 @@ The endpoint must return HTTP 200 and JSON with a JSON media type. Redirects are
 
 **Applications → Install application** lists your installed connections. Disabling a connection pauses all its links. Removing and reinstalling a connection gives it a new identity, so old links remain invalid. Revoke a single link under **Links & Access**.
 
-For authenticated services, writes or custom business logic, use the [application interface](https://pcp.cx/try/applications.html). For [MCP snapshots](https://pcp.cx/try/mcp.html), choose **Applications → PCP → MCP**.
+For authenticated services, writes or custom business logic, use the [application interface](https://pcp.cx/try/applications.html). For [MCP snapshots](mcp.md), choose **Applications → PCP → MCP**.
