@@ -1,0 +1,11 @@
+# Add to your site before its fallback. Use only a private network behind this proxy.
+@pcpTrial path /play /play/*
+log_skip @pcpTrial
+handle @pcpTrial {
+    header >X-Robots-Tag "noindex, nofollow, noarchive"
+    reverse_proxy pcp-spaces:8791 {
+        header_up -Cookie
+        header_up -Authorization
+        header_up X-Forwarded-For {remote_host}
+    }
+}

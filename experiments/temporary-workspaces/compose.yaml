@@ -1,0 +1,36 @@
+name: pcp-spaces
+services:
+  spaces:
+    image: pcp-server:0.5.7
+    container_name: pcp-spaces
+    user: "1000:1000"
+    read_only: true
+    tmpfs: ["/tmp:size=8m,noexec,nosuid,nodev"]
+    volumes:
+      - ./server.py:/app/spaces.py:ro
+    networks: [private]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 192m
+    memswap_limit: 192m
+    cpus: 0.6
+    pids_limit: 48
+    init: true
+    environment:
+      SPACE_ORIGIN: "${SPACE_ORIGIN:-https://pcp.cx}"
+      SPACE_BIND: "0.0.0.0"
+      FORWARDED_ALLOW_IPS: "*"
+    logging:
+      driver: "none"
+    command: ["python", "-B", "/app/spaces.py"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8791/healthz', timeout=3).close()"]
+      interval: 20s
+      timeout: 5s
+      start_period: 3s
+      retries: 3
+networks:
+  private:
+    name: pcp
+    external: true

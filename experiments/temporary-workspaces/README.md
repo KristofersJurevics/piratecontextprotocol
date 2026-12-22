@@ -1,0 +1,27 @@
+# Temporary PCP workspaces
+
+[Start a workspace](https://pcp.cx/#demo) on the public test service. No account or payment is needed. Use synthetic text only. Each workspace has one read-only link and a separate read/write link. Anyone holding one sees all shared content and gets the same permissions as the original recipient.
+
+The service runs a single PCP 0.5 process. Each workspace has a private in-memory SQLite database and independent capabilities. Access ends 60 minutes after creation, on early deletion or if the process stops. The creator's tab keeps the control key in session storage. Closing the tab can lose the controls. It does not extend the session or end existing links.
+
+The limits are 80 simultaneous workspaces, six creations per IP address per ten minutes and 40 committed write batches per workspace. A batch has up to five operations. Existing receipts and reads remain available after the write budget runs out. Each text input accepts at most 1,024 UTF-8 bytes within the 2,000-byte URL budget. The application allows notes, tasks and board messages. It has no upload route, application installer or access to the private node database.
+
+## Run locally
+
+Install the [PCP server](https://pcp.cx/try#source) and its dependencies in a Python 3.11+ environment. For a service-only test, use a fresh directory and run these commands from the example folder.
+
+```sh
+python -m pip install pytest httpx
+python -m pytest -q test_spaces.py
+SPACE_ORIGIN=http://127.0.0.1:8791 python server.py
+```
+
+The process listens on loopback by default. It serves the workspace API and agent links. To build a page, put `panel.html` in an element with id `demoPage` and load `workspace.css` and `workspace.js` after the markup. Include the standard browser rule `[hidden]{display:none!important}`. Use the same origin for your page and the API. The included interface refreshes while the page fragment is `#demo`. The host website supplies the typography and color variables.
+
+For the container example, build the image from the extracted server source with `docker build -t pcp-server:0.5.7 .`. Create an internal network named `pcp` and connect your reverse proxy to it. In this directory set `SPACE_ORIGIN` to the public HTTPS origin and run `docker compose up -d --wait`. The Caddy fragment preserves raw paths, overwrites client IP headers and excludes workspace URLs from routine access logs. Do not expose the container port directly. The container uses one worker, has a read-only root and mounts only the server script.
+
+## Interfaces
+
+The browser uses same-origin, empty POST requests to `/play/api/new`, `/play/api/state` and `/play/api/delete`. Send `X-PCP-Space: 1` and, for state and deletion, the private `X-PCP-Owner` value returned on creation. Never give that value to an agent. The browser does not need a registered user or admin account.
+
+Agents use ordinary PCP links under `/play/0.5/{cap}` with GET, HEAD, HELP, fresh nonces and write receipts. A new workspace starts empty. Never log the full paths. Ending a share cannot recall copies made by a recipient.

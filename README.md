@@ -15,14 +15,16 @@ The agent needs a browser or web tool that can open the link. Its permissions de
 
 ## Quickstart
 
-Give a coding agent with terminal access this prompt to install the version published on pcp.cx.
+[Start a free 60-minute workspace](https://pcp.cx/#demo) without registration. Add a note or task and copy a read-only or read/write link for your agent. Use test data only.
+
+To keep workspaces on your own machine, give a coding agent with terminal access this prompt.
 
 ```text
 Open https://pcp.cx/try and set up a PCP server on localhost.
 Verify that it works and show me how to access it.
 ```
 
-[Public test server](https://pcp.cx/try) · [Installation guide](https://pcp.cx/try#install) · [Docker](docs/deployment/docker.md) · [Browser demo](https://pcp.cx/#demo)
+[Installation guide](https://pcp.cx/try#install) · [Docker](docs/deployment/docker.md) · [Server source](https://pcp.cx/try/pcp_server-0.5.7.tar.gz) · [Temporary workspace source](https://pcp.cx/try/pcp-temporary-workspace.zip)
 
 <details>
 <summary>Run the dashboard and MCP editor from this checkout (Python 3.11+)</summary>

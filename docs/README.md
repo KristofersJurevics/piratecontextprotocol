@@ -4,6 +4,7 @@ For a first read, open the [agent quickstart](https://pcp.cx/pcp). To run your o
 
 ## Build and operate a node
 
+- [Temporary workspaces](../experiments/temporary-workspaces/README.md) give visitors a separate text workspace with two access links for an hour.
 - [PCP Link](applications/sharing.md) shares selected text files from your device for a few minutes.
 - [PCP → MCP](applications/mcp.md) saves input rules and column selections for reuse. Each published result is a fixed snapshot.
 - [PCP → Anything](applications/anything.md) fetches a read-only JSON API on each read and returns the selected fields.
