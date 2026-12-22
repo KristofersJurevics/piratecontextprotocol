@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.8
+
+- [Start a temporary workspace](https://pcp.cx/#demo) with separate read-only and read/write links. Each workspace holds text in memory for up to 60 minutes. Deleting it ends both links.
+- Hosts can enable abuse reports for temporary workspaces and file shares. A neutral ID identifies the share. The operator can review the report and block that share in **Admin → Reports**. Reporters get a private status link.
+- The [self-hosting guide](experiments/temporary-workspaces/README.md) covers the optional services. Existing installations keep their configuration. PCP remains at 0.5 and NBL at 0.1.
+
 ## 0.5.7
 
 - Build forms from nested MCP schemas with lists, choices, dates, decimal values and JSON inputs.

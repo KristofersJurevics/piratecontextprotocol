@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pcp-server"
-version = "0.5.7"
+version = "0.5.8"
 description = "PCP Reference Server & Application Host for PCP 0.5 Basic, NBL 0.1 and PCP 0.4 compatibility"
 readme = "README.md"
 license = "MIT"
@@ -51,7 +51,7 @@ include = [
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "/README.md", "/LICENSE", "/CHANGELOG.md", "/CONTRIBUTING.md",
+    "/README.md", "/LICENSE", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md",
     "/pyproject.toml", "/Dockerfile", "/compose.yaml", "/.dockerignore", "/.gitignore", "/.gitattributes",
     "/assets/PCP-README-Banner.png", "/assets/PCP-Dashboard.png", "/assets/PCP-API-Section.png",
     "/assets/PCP-Architecture.svg", "/assets/PCP-Architecture-mobile.svg",

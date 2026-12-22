@@ -81,6 +81,7 @@ def check(out):
         "LICENSE",
         "README.md",
         "CONTRIBUTING.md",
+        "SECURITY.md",
         "CHANGELOG.md",
         "Dockerfile",
         ".dockerignore",

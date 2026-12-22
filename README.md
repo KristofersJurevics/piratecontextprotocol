@@ -15,7 +15,7 @@ The agent needs a browser or web tool that can open the link. Its permissions de
 
 ## Quickstart
 
-[Start a free 60-minute workspace](https://pcp.cx/#demo) without registration. Add a note or task and copy a read-only or read/write link for your agent. Use test data only.
+[Start a free 60-minute workspace](https://pcp.cx/#demo) without registration. Add a note or task and copy a read-only or read/write link for your agent. Use test data only. You can delete the workspace early to stop both links.
 
 To keep workspaces on your own machine, give a coding agent with terminal access this prompt.
 
@@ -24,7 +24,7 @@ Open https://pcp.cx/try and set up a PCP server on localhost.
 Verify that it works and show me how to access it.
 ```
 
-[Installation guide](https://pcp.cx/try#install) · [Docker](docs/deployment/docker.md) · [Server source](https://pcp.cx/try/pcp_server-0.5.7.tar.gz) · [Temporary workspace source](https://pcp.cx/try/pcp-temporary-workspace.zip)
+[Installation guide](https://pcp.cx/try#install) · [Docker](docs/deployment/docker.md) · [Server source](https://pcp.cx/try/pcp_server-0.5.8.tar.gz) · [Temporary workspace source](https://pcp.cx/try/pcp-temporary-workspace.zip)
 
 <details>
 <summary>Run the dashboard and MCP editor from this checkout (Python 3.11+)</summary>
@@ -90,7 +90,7 @@ The owner decides what a link permits and can revoke it at any time. The agent o
 | State | A versioned workspace persists across requests | [Stateless requests](https://modelcontextprotocol.io/specification/2026-07-28/basic#statelessness) can reference stored application state by ID |
 | Writes | Atomic local batches, dry runs, version checks and receipts for retries | Each tool defines its transaction and retry guarantees |
 
-Based on [PCP 0.5 Revision 4](https://pcp.cx/try/spec.html) with server 0.5.7 and the [MCP specification of 28 July 2026](https://modelcontextprotocol.io/specification/2026-07-28).
+Based on [PCP 0.5 Revision 4](https://pcp.cx/try/spec.html) with server 0.5.8 and the [MCP specification of 28 July 2026](https://modelcontextprotocol.io/specification/2026-07-28).
 
 ### Can PCP act as “ngrok for MCP”?
 
@@ -104,8 +104,8 @@ We built Pirate Context Protocol on the web so you can choose which data and act
 
 ## Implementation status
 
-[![Server release v0.5.7](assets/release.svg)](https://github.com/thom-heinrich/piratecontextprotocol/releases/tag/v0.5.7)
-[![Download PCP Server 0.5.7 for Python](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.7-py3-none-any.whl)
+[![Server release v0.5.8](assets/release.svg)](https://github.com/thom-heinrich/piratecontextprotocol/releases/tag/v0.5.8)
+[![Download PCP Server 0.5.8 for Python](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.8-py3-none-any.whl)
 
 [Verify the download](https://pcp.cx/try/SHA256SUMS) · [Installation guide](https://pcp.cx/try#install)
 
@@ -114,6 +114,8 @@ The **PCP Reference Server & Application Host** supports PCP 0.5 Basic, the full
 The server implements [Liberation Protocol modules LP-01 and LP-02](docs/applications/lp-discovery.md) for discovery and read-only federation between configured nodes. LP-03 through LP-09 remain open.
 
 [Full specification](docs/specification/pcp-0.5-rev4.md) · [Compatibility matrix](https://pcp.cx/try/matrix.html) · [Changelog](CHANGELOG.md)
+
+Hosting a public demo? The [temporary workspace example](experiments/temporary-workspaces/README.md) includes an optional reporting workflow. Visitors can flag a share without revealing its access link. You can review reports and stop individual shares in the dashboard.
 
 ## Repository guide
 
@@ -125,4 +127,4 @@ We welcome new applications and independent implementations. If you’re interes
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to set up a development environment and submit changes.
 
-[MIT license](LICENSE) · [pcp.cx](https://pcp.cx/) · [Documentation for agents](https://pcp.cx/llms.txt)
+[Report a security vulnerability](SECURITY.md) · [MIT license](LICENSE) · [pcp.cx](https://pcp.cx/) · [Documentation for agents](https://pcp.cx/llms.txt)
