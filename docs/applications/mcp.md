@@ -1,0 +1,30 @@
+# Share an MCP tool result with a web agent
+
+Open **Applications → PCP → MCP** in the [owner dashboard](https://pcp.cx/try/owner.html) on your own PCP server. The connection runs from the PCP node. You can try the entire workflow offline with **Try offline sample**. The disposable Demo Workspace keeps external connectors disabled.
+
+## Try it with sample data
+
+1. Choose **Try offline sample**, then **get_stock**. The other entries show why some tools cannot run.
+2. Select Oslo, check the inputs and confirm that you trust this read. Click **Run once**. The sample returns 18 canvas bags.
+3. Check `warehouse` and `available`. Rename `available` to `bags` and leave the internal shelf and cost unchecked. Check the preview.
+4. Choose **Create application** and then **Compile link**. The agent can open that link, read `stock/read` and discover the command in HELP. The values stay fixed on every read.
+
+**Temporary link** passes the selected values to [PCP Link](https://pcp.cx/try/sharing.html) as a JSON file for review. Create the link there. Keep the tab open. The relay can see the shared values during delivery. This option needs a loopback dashboard or a relay on the dashboard’s own origin.
+
+**Create application** stores the selected fields, public labels and capture time alongside your PCP database. You can narrow the visible fields for each link. Revoking a grant ends access through that link. Remove the app under **Applications → Install application** to delete its saved snapshot. For a fresh result, start a new review.
+
+## Connect your server
+
+Enter the full Streamable HTTP endpoint, for example `https://tools.example.org/mcp`. If the service accepts a bearer token, expand **Authentication** and paste just the token. Use a server you trust. Your PCP node receives the token and forwards it to that endpoint. The token stays out of the saved application and agent URLs. Check the returned data for secrets before sharing.
+
+**Discover tools** reads the catalog without invoking any tool. A tool must declare `readOnlyHint: true` and support ordinary text, integer or boolean inputs. Check what it actually does before approving it. The label is a statement by the MCP server. Discovery and execution each make a new connection. PCP checks the selected tool's definition again before sending a single `tools/call`. Changes to its inputs, outputs or effects require another review. There is no automatic retry after a failed call.
+
+Public endpoints require HTTPS. For private addresses set `PCP_MCP_ORIGINS` on the dashboard process to a comma-separated list of exact origins. For a service on the same machine, an example is `PCP_MCP_ORIGINS=http://127.0.0.1:8000 pcp cockpit`. Plain HTTP is limited to explicitly enabled loopback addresses. In Docker, loopback means the running container. Redirects are rejected.
+
+## Scope of 0.5.6
+
+- Streamable HTTP with MCP 2026-07-28 discovery or 2025-11-25 initialization. JSON and request-scoped event streams are supported. This version has no stdio launcher, interactive login or background jobs.
+- A discovery attempt allows up to 32 pages, 512 tools and 2 MiB. A read allows 256 KiB. Each operation has a 15-second deadline. A changed or incomplete catalog cannot trigger a call.
+- The editor supports up to 24 flat inputs and a subset of JSON Schema. External references, parameter headers, regular expressions and complex input types are unavailable. PCP accepts structured results and plain text. When the tool declares an output schema, the structured result must match it.
+- Up to 128 scalar results appear in the picker. Choose up to 32 for a saved application, within 32 KiB including metadata. Unsaved previews expire on the server after ten minutes.
+- The published PCP command reads the captured result. The proposed [live MCP bridge](https://pcp.cx/try/link.html) would let agents request new operations. This adapter does not publish `call/*` or `stage/*` commands.

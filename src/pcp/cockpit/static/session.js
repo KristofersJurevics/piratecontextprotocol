@@ -28,7 +28,7 @@ function signedOut() {
 }
 export async function api(path, args = {}) {
   const params = new URLSearchParams(args)
-  const post = path === 'apps/anything' || (csrf && writes.has(path))
+  const post = path === 'apps/anything' || path === 'apps/mcp' || (csrf && writes.has(path))
   const res = await fetch(apiRoot + path + (post ? '' : '?' + params), {
     cache: 'no-store',
     redirect: 'error',

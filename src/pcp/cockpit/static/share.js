@@ -12,7 +12,7 @@ const allowed = (file) =>
   file.size <= maxBytes &&
   !(file.webkitRelativePath || '').split('/').some((part) => part.startsWith('.'))
 
-export function shareFiles(view, origin) {
+export function shareFiles(view, origin, initialFile) {
   const box = document.createElement('div')
   box.className = 'share-files'
   if (
@@ -108,9 +108,9 @@ export function shareFiles(view, origin) {
     review.textContent = count ? 'Review selection (' + count + ')' : 'Review selection'
     if (count > 12) error.textContent = 'Select at most 12 files.'
   }
-  function select(e) {
+  function select(e, initial = null) {
     if (socket) return
-    const selection = Array.from(e.target.files)
+    const selection = initial ? [initial] : Array.from(e.target.files)
     const candidates = selection.filter(allowed).slice(0, 500)
     list.replaceChildren()
     rows = candidates.map((file) => {
@@ -329,6 +329,10 @@ export function shareFiles(view, origin) {
         status.textContent = 'Copy the selected link.'
       }
     }
+  }
+  if (initialFile) {
+    select({ target: files }, initialFile)
+    review.click()
   }
   const leave = () => finish('Sharing stopped.')
   window.addEventListener('pagehide', leave)

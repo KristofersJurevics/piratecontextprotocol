@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.6
+
+- Discover tools from a Streamable HTTP MCP server in **Applications → PCP → MCP**. Review a read, run it once and choose which result fields to share.
+- Create a temporary link or save a read-only application for the link builder. Agent requests read the snapshot without calling MCP.
+- Try the offline inventory example and see the dashboard in the README.
+
 ## 0.5.5
 
 - Share a reviewed, read-only snapshot of selected text files through PCP Link in the browser or with `pcp link share`. Run the optional relay with `pcp link relay`.

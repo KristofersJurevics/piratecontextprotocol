@@ -1,3 +1,4 @@
+import { mcp } from './mcp.js'
 import { shareFiles } from './share.js'
 import { attachHelp } from './help.js'
 import { api, adminRoot, nestedDemo, attachSession } from './session.js'
@@ -14,6 +15,7 @@ const view = $('#view'),
 const pages = {
   server: 'Server',
   install: 'Install application',
+  mcp: 'PCP → MCP',
   anything: 'PCP → Anything',
   share: 'Share files',
   create: 'Create application',
@@ -39,7 +41,7 @@ $('#leave-demo').hidden = !nestedDemo
 $('#leave-demo').href = adminRoot + '/#server'
 attachSession(failure)
 attachHelp()
-let stopShare
+let stopShare, stopMcp, pendingFile
 function closeMenus(except) {
   for (const menu of menus) {
     if (menu === except) continue
@@ -366,10 +368,10 @@ function renderMast() {
   const demo = tab() === demoTab
   const home = tab() === 'server'
   $('.context').hidden =
-    home || ['docs', 'inspector', 'install', 'create', 'anything', 'share'].includes(tab())
+    home || ['docs', 'inspector', 'install', 'create', 'anything', 'mcp', 'share'].includes(tab())
   $('#eyeline').textContent = demo
     ? 'Multi-Agent Workspace'
-    : appPage() || ['install', 'create', 'anything', 'share'].includes(tab())
+    : appPage() || ['install', 'create', 'anything', 'mcp', 'share'].includes(tab())
       ? 'Application Interface 0.1'
       : 'PCP 0.5  /  NBL 0.1'
   if (tab() === 'share') $('#eyeline').textContent = 'PCP Link · Text files'
@@ -404,6 +406,10 @@ function renderMast() {
 
 function render() {
   pageVersion++
+  if (stopMcp) {
+    stopMcp()
+    stopMcp = null
+  }
   if (stopShare && tab() !== 'share') {
     stopShare()
     stopShare = null
@@ -432,7 +438,7 @@ function render() {
   applicationMenu(state.applications || [], tab(), esc, icon)
   $('#apps-toggle').classList.toggle(
     'active',
-    demo || appPage() || ['install', 'create', 'anything', 'share'].includes(tab()),
+    demo || appPage() || ['install', 'create', 'anything', 'mcp', 'share'].includes(tab()),
   )
   $('#dev-toggle').classList.toggle('active', developerPages.includes(tab()))
   document.title = `${demo ? 'Demo Workspace' : pageTitle()} · Pirate Context Protocol`
@@ -449,13 +455,29 @@ function render() {
     return
   }
   if (tab() === 'share') {
-    if (!stopShare) stopShare = shareFiles(view, state.linkOrigin)
+    if (!stopShare) stopShare = shareFiles(view, state.linkOrigin, pendingFile)
+    pendingFile = null
     return
   }
-  if (tab() === 'anything') {
+  if (['mcp', 'anything'].includes(tab())) {
     if (state.demo) {
       view.innerHTML =
         '<div class="panel empty"><h2>Connect on your own node</h2><p>External connections are unavailable in the disposable demo.</p></div>'
+    } else if (tab() === 'mcp') {
+      const relayHere =
+        state.linkOrigin === location.origin ||
+        ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
+      stopMcp = mcp({
+        ...nodeContext(),
+        refresh,
+        installed: [...state.reservedAppIds, ...state.applications.map((a) => a.id)],
+        share: relayHere
+          ? (file) => {
+              pendingFile = file
+              location.hash = 'share'
+            }
+          : null,
+      })
     } else {
       anything({ ...nodeContext(), refresh })
     }

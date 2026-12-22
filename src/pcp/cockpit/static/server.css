@@ -179,3 +179,25 @@
   .utilities:has(#sign-out:not([hidden])) #sample{display:none}
   .utilities:has(#sign-out:not([hidden])):has(#leave-demo:not([hidden])) #connection span{display:none}
 }
+
+/* Each installed connector gets equal space in the overview. */
+@media(min-width:861px){
+  .server-page .bridges{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .server-page .bridges p{max-width:none}
+}
+.mcp-builder .panel{overflow-wrap:anywhere;scroll-margin-top:155px}
+.mcp-builder .panel>*{min-width:0}
+.mcp-builder details label{margin:14px 0}
+.mcp-builder details summary{cursor:pointer;font-size:13px}
+.mcp-builder #mcp-tools{max-height:420px;overflow:auto}
+.mcp-builder input[type=search]{margin-top:12px}
+.mcp-tool{width:100%;display:flex;align-items:start;gap:14px;justify-content:space-between;padding:15px 6px;text-align:left;border-bottom:1px solid var(--faint)}
+.mcp-tool:disabled{opacity:.78}
+.mcp-tool[aria-pressed=true]{background:var(--tint)}
+.mcp-tool b{font:14px var(--mono)}
+.mcp-tool small{display:block;color:var(--dim);margin-top:4px}
+.mcp-tool .tag{flex-shrink:0}
+.mcp-builder pre{max-height:250px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mcp-builder h3{font-size:21px}
+.mcp-builder .flow>*{min-width:0}
+.mcp-builder button:focus-visible{outline-offset:-2px}

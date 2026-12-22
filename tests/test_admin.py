@@ -257,3 +257,15 @@ def test_anything_is_an_owner_action(admin):
     assert c.post(url, data=payload, headers=headers).status_code == 200
     assert db.applications.get("readings").manifest.fields == ["temp"]
     assert c.post(ROOT + "demo/_cockpit/apps/anything", headers=headers, data=payload).status_code == 404
+
+
+def test_mcp_catalog_is_an_owner_action(admin):
+    c, _, _, password, _ = admin
+    url = API + "apps/mcp"
+    data = {"action": "discover", "draft": json.dumps({"url": "sample:inventory"})}
+    assert c.post(url, data=data, headers=HEADERS).status_code == 401
+    headers, _ = sign_in(c, password)
+    assert c.post(url, data=data, headers=HEADERS).status_code == 403
+    assert c.get(url).status_code == 405
+    assert c.post(ROOT + "demo/_cockpit/apps/mcp", headers=headers, data=data).status_code == 404
+    assert c.post(url, data=data, headers=headers).json()["tools"][0]["name"] == "get_stock"

@@ -25,19 +25,11 @@ def _private_origins():
     return {s.strip() for s in os.getenv("PCP_ANYTHING_ORIGINS", "").split(",") if s.strip()}
 
 
-def _get(url: str):
-    """Connect to a validated address without redirects, cookies or proxy environment variables."""
-    parts = urlsplit(url)
-    internal = f"{parts.scheme}://{parts.netloc}" in _private_origins()
-    if parts.scheme != "https" and not internal:
-        raise ValueError("This origin is not enabled on the server.")
+def open_connection(parts, internal, deadline):
+    """Pin one resolved IP for this request, preserving the original host for TLS."""
     port = parts.port or (443 if parts.scheme == "https" else 80)
     host = parts.hostname
-    target = parts.path or "/"
-    if parts.query:
-        target += "?" + parts.query
     conn = http.client.HTTPConnection(host, port, timeout=4)
-    deadline = monotonic() + 4
     try:
         # Keep the original host for TLS and Host. Never resolve a checked name a second time.
         addresses = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
@@ -57,6 +49,28 @@ def _get(url: str):
             raise ValueError("Host unavailable. Private destinations require an operator-approved origin.")
         if parts.scheme == "https":
             conn.sock = ssl.create_default_context().wrap_socket(conn.sock, server_hostname=host)
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError
+        conn.sock.settimeout(remaining)
+        return conn
+    except (OSError, http.client.HTTPException, UnicodeError):
+        conn.close()
+        raise ValueError("Could not connect to this endpoint.") from None
+
+
+def _get(url: str):
+    """Connect to a validated address without redirects, cookies or proxy environment variables."""
+    parts = urlsplit(url)
+    internal = f"{parts.scheme}://{parts.netloc}" in _private_origins()
+    if parts.scheme != "https" and not internal:
+        raise ValueError("This origin is not enabled on the server.")
+    target = parts.path or "/"
+    if parts.query:
+        target += "?" + parts.query
+    deadline = monotonic() + 4
+    conn = open_connection(parts, internal, deadline)
+    try:
         conn.request(
             "GET",
             target,
@@ -97,7 +111,7 @@ def _get(url: str):
         conn.close()
 
 
-def _leaf(data, path):
+def select_field(data, path):
     """Select one exact scalar path. Arrays are indexed by integer, objects by literal key."""
     for key in path:
         if isinstance(data, dict) and isinstance(key, str):
@@ -111,7 +125,7 @@ def _leaf(data, path):
     return data
 
 
-def _inspect(data):
+def inspect_fields(data):
     fields = []
 
     def visit(value, path):
@@ -203,12 +217,12 @@ class Endpoint(BaseModel):
 
     def inspect(self):
         parse_manifest(self.declaration())
-        return _inspect(_get(self.target(self.inputs)))
+        return inspect_fields(_get(self.target(self.inputs)))
 
     def read(self, inputs):
         try:
             data = _get(self.target(inputs))
-            return {key: _leaf(data, path) for key, path in self.fields.items()}
+            return {key: select_field(data, path) for key, path in self.fields.items()}
         except (ValueError, KeyError, IndexError):
             raise Refused("SOURCE_UNAVAILABLE") from None
 

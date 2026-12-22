@@ -1,7 +1,7 @@
 name: pcp
 services:
   pcp:
-    image: pcp-server:0.5.5
+    image: pcp-server:0.5.6
     container_name: pcp-server
     user: "1000:1000"
     read_only: true
@@ -14,6 +14,7 @@ services:
     init: true
     environment:
       PCP_ANYTHING_ORIGINS: "${PCP_ANYTHING_ORIGINS:-}"
+      PCP_MCP_ORIGINS: "${PCP_MCP_ORIGINS:-}"
       PCP_DB_PATH: /data/pcp.db
       # To use the optional local file relay, set PCP_LINK_ORIGIN to this site.
       PCP_LINK_ORIGIN: "${PCP_LINK_ORIGIN:-https://pcp.cx}"
@@ -40,7 +41,7 @@ services:
 
   link:
     profiles: ["link"]
-    image: pcp-server:0.5.5
+    image: pcp-server:0.5.6
     container_name: pcp-link
     user: "1000:1000"
     read_only: true

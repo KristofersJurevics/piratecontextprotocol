@@ -40,6 +40,16 @@ Open `http://127.0.0.1:8765/` in your browser. The [owner guide](docs/deployment
 
 </details>
 
+### Your server. Your rules.
+
+Manage applications, create agent links and control access from one [dashboard](docs/deployment/owner.md).
+
+[![PCP server dashboard in dark mode showing sample activity, connectivity and applications](assets/PCP-Dashboard.png)](docs/deployment/owner.md)
+
+### Connect an MCP server
+
+Choose **Applications → PCP → MCP** to discover tools. Run a trusted read once and select the fields your agent can see. [Try the offline sample](docs/applications/mcp.md).
+
 ### Share files from your device
 
 [Open PCP Link](https://pcp.cx/share) or choose **Applications → Share files** in the dashboard. Review the selected text and copy a read-only link for your agent. Keep the tab open. The relay sees the files on request and the link expires within ten minutes. [How sharing works](https://pcp.cx/try/sharing.html).
@@ -78,15 +88,11 @@ The owner decides what a link permits and can revoke it at any time. The agent o
 | State | A versioned workspace persists across requests | [Stateless requests](https://modelcontextprotocol.io/specification/2026-07-28/basic#statelessness) can reference stored application state by ID |
 | Writes | Atomic local batches, dry runs, version checks and receipts for retries | Each tool defines its transaction and retry guarantees |
 
-Based on [PCP 0.5 Revision 4](https://pcp.cx/try/spec.html) with server 0.5.5 and the [MCP specification of 28 July 2026](https://modelcontextprotocol.io/specification/2026-07-28).
+Based on [PCP 0.5 Revision 4](https://pcp.cx/try/spec.html) with server 0.5.6 and the [MCP specification of 28 July 2026](https://modelcontextprotocol.io/specification/2026-07-28).
 
 ### Can PCP act as “ngrok for MCP”?
 
-The proposed [PCP Link relay](https://pcp.cx/try/link.html) would give a web agent a way to use selected tools on a private MCP server. A local bridge would connect out to a gateway and act as the MCP client. The agent would only need a PCP link.
-
-The bridge would translate approved operations and keep MCP credentials local. The link would give no direct access to the MCP endpoint.
-
-The file relay ships today. The **MCP bridge** remains a proposal.
+Today, PCP can share a snapshot of an MCP result. The proposed [live bridge](https://pcp.cx/try/link.html) would let web agents invoke approved tools through a PCP link while the MCP credentials stay with the owner.
 
 [![The internet is our API.](assets/PCP-API-Section.png)](https://pcp.cx/#manifesto)
 
@@ -97,7 +103,7 @@ We built Pirate Context Protocol on the web so you can choose which data and act
 ## Implementation status
 
 [![Server release v0.5.4](assets/release.svg)](https://github.com/thom-heinrich/piratecontextprotocol/releases/tag/v0.5.4)
-[![Download the Python wheel](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.5-py3-none-any.whl)
+[![Download the Python wheel](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.6-py3-none-any.whl)
 
 The **PCP Reference Server & Application Host** supports PCP 0.5 Basic, the full [NBL 0.1 standard library](https://pcp.cx/try/nbl.html) and PCP 0.4 compatibility. The [application interface](docs/applications/application-interface.md) lets you add operations with a YAML manifest and a Python handler.
 

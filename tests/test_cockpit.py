@@ -34,9 +34,9 @@ def test_cockpit_is_only_on_owner_listener(local):
     page = c.get("/").text
     assert "Multi-Agent Workspace" in page and "Pirate Context Protocol" in page
     assert "Connect any AI agent to anything you control." in page and "All it takes is a link." in page
-    assert (
-        'id="demo-card"' in page and page.count("<small>Planned</small>") == 1 and 'href="#anything"' in page
-    )
+    assert 'id="demo-card"' in page and 'href="#anything"' in page
+    for route in ("mcp", "share"):
+        assert page.count(f'href="#{route}"') == 2  # Applications menu and server overview
     assert 'id="dev-toggle"' in page and 'href="#settings"' in page
     assert 'aria-controls="app-list">Applications' in page
     assert 'href="#demo-workspace"' in page and "Demo Workspace" in page
@@ -48,6 +48,9 @@ def test_cockpit_is_only_on_owner_listener(local):
         "icons.js",
         "playground.js",
         "links.js",
+        "mcp.js",
+        "share.js",
+        "help.js",
         "cockpit.css",
         "PCP-Wordmark.svg",
         "Angel-light.webp",

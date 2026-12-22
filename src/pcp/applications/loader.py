@@ -12,6 +12,7 @@ from types import ModuleType
 from pcp.applications.anything import Endpoint
 from pcp.applications.manifest import Link, identifier, parse_manifest
 from pcp.applications.runtime import WORKSPACE, LocalApplication
+from pcp.applications.snapshot import Snapshot
 
 WEATHER = Path(__file__).with_name("weather")
 
@@ -62,12 +63,13 @@ def load_package(folder: Path, installation: str = "") -> LocalApplication:
 
 @lru_cache(maxsize=64)
 def _load_installed(path: Path, installation: str):
-    endpoint = path / ".endpoint.json"
-    app = (
-        Endpoint.model_validate_json(endpoint.read_bytes()).application(installation)
-        if endpoint.is_file()
-        else load_package(path, installation)
-    )
+    for filename, model in ((".endpoint.json", Endpoint), (".snapshot.json", Snapshot)):
+        config = path / filename
+        if config.is_file():
+            app = model.model_validate_json(config.read_bytes()).application(installation)
+            break
+    else:
+        app = load_package(path, installation)
     if app.id != path.name or (path / ".installation").read_text() != installation:
         raise ValueError("Application installation changed")
     return app
@@ -83,7 +85,10 @@ class Applications:
     def install_endpoint(self, endpoint: Endpoint) -> LocalApplication:
         return self._install(None, endpoint)
 
-    def _install(self, folder: Path | None, endpoint: Endpoint | None) -> LocalApplication:
+    def install_snapshot(self, snapshot: Snapshot) -> LocalApplication:
+        return self._install(None, snapshot)
+
+    def _install(self, folder: Path | None, endpoint: Endpoint | Snapshot | None) -> LocalApplication:
         self.root.mkdir(parents=True, exist_ok=True)
         installation = secrets.token_hex(16)
         with tempfile.TemporaryDirectory(dir=self.root) as tmp:
@@ -91,7 +96,8 @@ class Applications:
             package.mkdir(mode=0o700)
             if endpoint is not None:
                 app = endpoint.application(installation)
-                (package / ".endpoint.json").write_text(endpoint.model_dump_json(), encoding="utf-8")
+                filename = ".snapshot.json" if isinstance(endpoint, Snapshot) else ".endpoint.json"
+                (package / filename).write_text(endpoint.model_dump_json(), encoding="utf-8")
                 (package / "manifest.yaml").write_text(endpoint.declaration(), encoding="utf-8")
             else:
                 for name in ("manifest.yaml", "handlers.py"):
@@ -110,7 +116,14 @@ class Applications:
             raise ValueError(f"Unknown application {app_id}")
         if action == "remove":
             # Never recursively delete an operator's source folder.
-            files = (".installation", ".disabled", ".endpoint.json", "handlers.py", "manifest.yaml")
+            files = (
+                ".installation",
+                ".disabled",
+                ".endpoint.json",
+                ".snapshot.json",
+                "handlers.py",
+                "manifest.yaml",
+            )
             if any(path.name not in files for path in folder.iterdir()):
                 raise ValueError(f"{app_id} contains files outside its package. Move them before removal.")
             for name in files:

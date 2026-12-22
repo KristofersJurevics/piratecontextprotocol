@@ -1,5 +1,24 @@
 // Explanations stay in the owner UI and never enter an agent's response.
 const hints = {
+  'connect an mcp server':
+    'MCP is a way for software to offer tools. Paste the address of a server you trust, or try the offline example.',
+  'mcp endpoint':
+    'The address that accepts MCP requests, often ending in /mcp. Your PCP server needs to be able to reach it.',
+  'bearer token':
+    'A key issued by the MCP service. Enter only the key. It is sent through this PCP node to the selected service and stays out of agent links.',
+  'available tools':
+    'Discovery lists the tools available to this connection. The first version supports tools labelled read only with simple inputs.',
+  'map a tool':
+    'Choose a read, set its inputs and pick the fields to keep. A saved application gives the agent a short PCP command for the result.',
+  'review inputs':
+    'Check the exact values before running the tool once. A read-only label is supplied by the MCP server and cannot prove what it will do.',
+  'map result fields':
+    'Choose each value the agent may read. You can rename a field without changing the source. Unchecked values are omitted.',
+  'agent preview':
+    'This is the saved command and its data. You can narrow the fields further when building the link.',
+  'application name':
+    'A human-readable name shown in the menu and to the agent. Leave out private information.',
+
   'pcp link':
     'Give a chatbot a temporary read-only copy of selected text. You can do this from your browser without setting up a public server.',
   'grant id':

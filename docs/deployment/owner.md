@@ -39,7 +39,7 @@ Opening **Demo Workspace** starts a separate temporary Nordlicht database on fir
 - **Applications → Install application** manages locally installed packages and offers the offline Weather example. **Create application** generates a starter ZIP. Choose an application to configure its first fetch and compile a link.
 - **Applications → Share files** lets you review local text files and [share a temporary snapshot](https://pcp.cx/try/sharing.html). Use the **(?)** buttons throughout the dashboard for explanations.
 - **Applications → PCP → Anything** connects a read-only JSON endpoint, inspects the response and lets you choose which fields to share. [Open the guide](https://pcp.cx/try/anything.html).
-- **PCP → MCP** remains a roadmap placeholder.
+- **Applications → PCP → MCP** discovers tools and lets you share the selected results of a single read. [Try the offline sample](https://pcp.cx/try/mcp.html).
 
 The cockpit uses bundled assets and vanilla JavaScript. The loopback listener uses the same sign-in when started with a configured administrator. Restart any running local cockpit after initial setup. Without an administrator, the local tool and the disposable demo open directly. Keep those listeners private. The demo inside the web admin UI requires an active admin session.
 
