@@ -102,10 +102,10 @@ We built Pirate Context Protocol on the web so you can choose which data and act
 
 ## Implementation status
 
-[![Server release v0.5.4](assets/release.svg)](https://github.com/thom-heinrich/piratecontextprotocol/releases/tag/v0.5.4)
-[![Find the published Python wheel and checksum](assets/download.svg)](https://pcp.cx/try#install)
+[![Server release v0.5.7](assets/release.svg)](https://github.com/thom-heinrich/piratecontextprotocol/releases/tag/v0.5.7)
+[![Download PCP Server 0.5.7 for Python](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.7-py3-none-any.whl)
 
-This checkout contains **server 0.5.7**. The GitHub release and the public installer can trail the source.
+[Verify the download](https://pcp.cx/try/SHA256SUMS) · [Installation guide](https://pcp.cx/try#install)
 
 The **PCP Reference Server & Application Host** supports PCP 0.5 Basic, the full [NBL 0.1 standard library](https://pcp.cx/try/nbl.html) and PCP 0.4 compatibility. The [application interface](docs/applications/application-interface.md) lets you add operations with a YAML manifest and a Python handler.
 
