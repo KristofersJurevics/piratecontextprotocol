@@ -34,7 +34,9 @@ def test_cockpit_is_only_on_owner_listener(local):
     page = c.get("/").text
     assert "Multi-Agent Workspace" in page and "Pirate Context Protocol" in page
     assert "Connect any AI agent to anything you control." in page and "All it takes is a link." in page
-    assert 'id="demo-card"' in page and page.count("<small>Planned</small>") == 2
+    assert (
+        'id="demo-card"' in page and page.count("<small>Planned</small>") == 1 and 'href="#anything"' in page
+    )
     assert 'id="dev-toggle"' in page and 'href="#settings"' in page
     assert 'aria-controls="app-list">Applications' in page
     assert 'href="#demo-workspace"' in page and "Demo Workspace" in page

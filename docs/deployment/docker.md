@@ -30,6 +30,10 @@ Use `docker compose down` to stop the stack. Run `docker compose up -d --wait` t
 
 ## HTTPS with Caddy
 
-Build the image specified in [the deployment file](../../deploy/caddy/compose.yaml) with `docker build -t pcp-server:0.5.3 .`. Set `PCP_PUBLIC_ORIGIN` in that file to your HTTPS origin and run `docker compose -f deploy/caddy/compose.yaml up -d --wait`. The private network is named `pcp`. Connect your Caddy container to it and include [the route snippet](../../deploy/caddy/Caddyfile.snippet) inside the site block. The Caddy template uses `/pcp/0.4` and `/pcp/0.5`.
+Build the image specified in [the deployment file](../../deploy/caddy/compose.yaml) with `docker build -t pcp-server:0.5.4 .`. Set `PCP_PUBLIC_ORIGIN` in that file to your HTTPS origin and run `docker compose -f deploy/caddy/compose.yaml up -d --wait`. The private network is named `pcp`. Connect your Caddy container to it and include [the route snippet](../../deploy/caddy/Caddyfile.snippet) inside the site block. The Caddy template uses `/pcp/0.4` and `/pcp/0.5`.
 
 Verify the public `/pcp/0.5/healthz` and a read grant through the proxy. Preserve the raw path and original origin. Keep grant paths, handover tokens and user text out of proxy logs. An optional [owner account](owner.md) enables the human interface under `/pcp/admin`.
+
+## Outbound access for PCP → Anything
+
+The Caddy template keeps the reverse proxy on the private network and adds a separate outbound network for API reads. No additional host ports are published. To connect an internal HTTP service, attach the service on a network reachable by the node and set `PCP_ANYTHING_ORIGINS` to its exact origin, such as `http://inventory:8080`. Public HTTPS endpoints need no such setting. See the [adapter guide](https://pcp.cx/try/anything.html).

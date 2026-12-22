@@ -1,6 +1,7 @@
 import { api, adminRoot, nestedDemo, attachSession } from './session.js'
 import { applicationMenu, applicationManager } from './applications.js'
 import { server, checkStatus, diagnose, tools } from './server.js'
+import { anything } from './anything.js'
 import { links, shareLink } from './links.js'
 import { icon } from './icons.js'
 import { playground } from './playground.js'
@@ -11,6 +12,7 @@ const view = $('#view'),
 const pages = {
   server: 'Server',
   install: 'Install application',
+  anything: 'PCP → Anything',
   create: 'Create application',
   links: 'Links & Access',
   grants: 'Grants',
@@ -358,10 +360,10 @@ const pageTitle = () => (appPage() ? activeApp()?.name || 'Application' : pages[
 function renderMast() {
   const demo = tab() === demoTab
   const home = tab() === 'server'
-  $('.context').hidden = home || ['docs', 'inspector', 'install', 'create'].includes(tab())
+  $('.context').hidden = home || ['docs', 'inspector', 'install', 'create', 'anything'].includes(tab())
   $('#eyeline').textContent = demo
     ? 'Multi-Agent Workspace'
-    : appPage() || ['install', 'create'].includes(tab())
+    : appPage() || ['install', 'create', 'anything'].includes(tab())
       ? 'Application Interface 0.1'
       : 'PCP 0.5  /  NBL 0.1'
   $('#page-title-main').textContent = demo
@@ -417,7 +419,10 @@ function render() {
   if (demo) $('#open-demo').setAttribute('aria-current', 'page')
   else $('#open-demo').removeAttribute('aria-current')
   applicationMenu(state.applications || [], tab(), esc, icon)
-  $('#apps-toggle').classList.toggle('active', demo || appPage() || ['install', 'create'].includes(tab()))
+  $('#apps-toggle').classList.toggle(
+    'active',
+    demo || appPage() || ['install', 'create', 'anything'].includes(tab()),
+  )
   $('#dev-toggle').classList.toggle('active', developerPages.includes(tab()))
   document.title = `${demo ? 'Demo Workspace' : pageTitle()} · Pirate Context Protocol`
   renderMast()
@@ -430,6 +435,15 @@ function render() {
   }
   if (['settings', 'docs', 'inspector'].includes(tab())) {
     tools(nodeContext(), tab()).catch(failure)
+    return
+  }
+  if (tab() === 'anything') {
+    if (state.demo) {
+      view.innerHTML =
+        '<div class="panel empty"><h2>Connect on your own node</h2><p>External connections are unavailable in the disposable demo.</p></div>'
+    } else {
+      anything({ ...nodeContext(), refresh })
+    }
     return
   }
   if (['create', 'install'].includes(tab())) {
@@ -559,7 +573,7 @@ $('#theme').onclick = () => {
 }
 theme()
 $('#mcp').innerHTML = icon('mcp', 30)
-$('#anything').innerHTML = icon('anything', 31)
+$('#anything-symbol').innerHTML = icon('anything', 31)
 $('#switch').onclick = chooseWorkspace
 dialog.addEventListener('click', (e) => {
   if (e.target !== dialog) return

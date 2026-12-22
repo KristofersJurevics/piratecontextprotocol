@@ -233,3 +233,27 @@ def test_origin_and_loopback_fallback(admin):
         _, cookie = sign_in(local, password, origin="http://127.0.0.1:8766")
         assert "Secure" not in cookie
         assert local.get(API + "state").status_code == 200
+
+
+def test_anything_is_an_owner_action(admin):
+    c, db, _, password, _ = admin
+    url = API + "apps/anything"
+    payload = {
+        "action": "install",
+        "draft": json.dumps(
+            {
+                "id": "readings",
+                "name": "Readings",
+                "summary": "Current value",
+                "url": "https://node.example/values",
+                "fields": {"temp": ["reading", "temp"]},
+            }
+        ),
+    }
+    assert c.post(url, data=payload, headers=HEADERS).status_code == 401
+    headers, _ = sign_in(c, password)
+    assert c.post(url, data=payload, headers=HEADERS).status_code == 403
+    assert c.get(url).status_code == 405
+    assert c.post(url, data=payload, headers=headers).status_code == 200
+    assert db.applications.get("readings").manifest.fields == ["temp"]
+    assert c.post(ROOT + "demo/_cockpit/apps/anything", headers=headers, data=payload).status_code == 404

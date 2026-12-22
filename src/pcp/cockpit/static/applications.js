@@ -1,5 +1,5 @@
 import { apiRoot } from './session.js'
-// Packages come from the operator. Only the two bundled templates run from this UI.
+// User-supplied Python packages are installed by the operator at the CLI.
 export function applicationMenu(apps, page, esc, icon) {
   const menu = document.querySelector('#installed-apps')
   menu.innerHTML = apps
@@ -149,7 +149,7 @@ export function applicationFields(app, esc) {
     <label><input id="programs" type="checkbox">Saved programs</label></div>
     <div class="section-title"><h3>First fetch</h3><code>${esc(op.name)}</code></div>
     ${parameterFields(op, app.inputs, esc)}
-    <div><p class="sub">These values set the first fetch. Agents can supply other inputs on follow-up reads.</p></div>
+    <div><p class="sub">${op.parameters.length ? 'These values set the first fetch. Agents can supply other inputs on follow-up reads.' : 'This operation takes no parameters.'}</p></div>
     <div><div class="section-caption">Returned fields <span>${esc(op.name)}</span></div>
     <div class="tools checks">${app.fields.map((f) => `<label><input type="checkbox" checked data-field="${esc(f)}">${esc(f)}</label>`).join('')}</div></div>
     <p class="sub">Field selection applies to every call of this operation. Other commands return their own fields.</p>

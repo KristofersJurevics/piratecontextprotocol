@@ -414,3 +414,12 @@ pre{max-height:340px;overflow:auto;background:var(--bg);padding:16px;border-radi
 #param-fields:empty{display:none}
 .app-manager .head+p,.app-manager pre+.tools,.app-manager pre+a{margin-top:16px}
 .app-manager .head+p{line-height:1.6}
+.endpoint-builder{grid-template-columns:1fr 1.1fr;align-items:start}
+.endpoint-builder .bar{margin:18px 0 24px}
+.endpoint-fields{max-height:52vh;overflow:auto}
+.endpoint-field{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(100px,1fr);align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--faint)}
+.endpoint-field label{min-width:0;cursor:pointer}
+.endpoint-field span{min-width:0;overflow-wrap:anywhere;font:13px/1.5 var(--mono)}
+.endpoint-field small{display:block;color:var(--dim);font:13px/1.45 Inter,sans-serif}
+.endpoint-field input:disabled{opacity:.55}
+@media(max-width:860px){.endpoint-builder{grid-template-columns:minmax(0,1fr)}}

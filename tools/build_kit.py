@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "kit"
 INTERFACE = "0.1"
 SAMPLES = ("weather", "greetings", "counter", "relay")
-TESTS = ("test_applications.py", "test_admin.py", "test_kit.py")
+TESTS = ("test_applications.py", "test_admin.py", "test_kit.py", "test_anything.py")
 
 
 def run(folder, *command):
@@ -50,6 +50,7 @@ def collect(wheel, generated, project):
     readme = readme.replace("](docs/deployment/owner.md)", "](ADMIN.md)")
     files["README.md"] = readme.encode()
     files["ADMIN.md"] = (ROOT / "docs/deployment/owner.md").read_bytes()
+    files["docs/applications/anything.md"] = (ROOT / "docs/applications/anything.md").read_bytes()
     guide_path = "docs/applications/application-interface.md"
     guide = (ROOT / guide_path).read_text("utf-8")
     guide = guide.replace("../deployment/owner.md", "../../ADMIN.md")

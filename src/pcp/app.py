@@ -818,8 +818,8 @@ class PCPApplication:
                 meta.replay = "MISS"
 
         # 11. Authenticated route dispatch (strictly bound to proto_ver — §9.2)
-        if kind == "lp":
-            # Directory and reference verification can wait for remote reads.
+        if proto_ver == "0.5" and kind in ("lp", "entry", "batch", "program"):
+            # External application reads and directory lookups may block on network I/O.
             resp = await asyncio.to_thread(
                 self._dispatch_v05, route=route, media=media, base_b=base_b, view_mode=view_mode, meta=meta
             )

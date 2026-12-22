@@ -4,6 +4,7 @@ For a first read, open the [agent quickstart](https://pcp.cx/pcp). To run your o
 
 ## Build and operate a node
 
+- [PCP → Anything](applications/anything.md) connects a read-only JSON API through the dashboard.
 - [Reference server implementation](applications/reference-server.md) covers HTTP handling, scoped views and the persistent Nordlicht workspace example.
 - [Application interface](applications/application-interface.md) explains how to add a manifest and Python handler. The [examples](../examples/README.md) run on a temporary local node.
 - [Node administration](deployment/owner.md) covers the optional owner account, local cockpit and grant builder.

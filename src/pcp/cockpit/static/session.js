@@ -28,11 +28,13 @@ function signedOut() {
 }
 export async function api(path, args = {}) {
   const params = new URLSearchParams(args)
-  const post = csrf && writes.has(path)
+  const post = path === 'apps/anything' || (csrf && writes.has(path))
   const res = await fetch(apiRoot + path + (post ? '' : '?' + params), {
     cache: 'no-store',
     redirect: 'error',
-    ...(post ? { method: 'POST', headers: { 'X-PCP-CSRF': csrf }, body: params } : {}),
+    ...(post
+      ? { method: 'POST', headers: csrf ? { 'X-PCP-CSRF': csrf } : { 'X-PCP-Cockpit': '1' }, body: params }
+      : {}),
   })
   if (csrf && res.status === 401) {
     signedOut()
@@ -57,7 +59,7 @@ export function attachSession(failure) {
     try {
       const res = await fetch(adminRoot + '/logout', {
         method: 'POST',
-        headers: { 'X-PCP-CSRF': csrf },
+        headers: csrf ? { 'X-PCP-CSRF': csrf } : { 'X-PCP-Cockpit': '1' },
         redirect: 'error',
       })
       if (!res.ok && res.status !== 401) throw Error('Could not sign out. Reload and try again.')

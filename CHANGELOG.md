@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.4
+
+First GitHub release of **PCP Reference Server & Application Host**.
+
+- Connect an existing read-only JSON API in **Applications → PCP → Anything**. Inspect the response, select fields and issue a scoped agent link without writing code.
+- Bundle the application kit with a verified server wheel, sample applications and tests.
+- Include the updated README, architecture diagrams and deployment guides in the Python source distribution.
+- Keep PCP 0.5 Basic, NBL 0.1 and the PCP 0.4 compatibility routes. Existing grants and SQLite workspaces need no manual conversion.
+
 ## 0.5.3
 
 - With the preview guard enabled, prefetch, prerender and preview GETs identified by purpose headers return 204 before lookup, execution or handover.

@@ -52,6 +52,7 @@ pcp serve --host 127.0.0.1
 Open the Entry URL and check for `Hello, Alex!`. Append `/help` to see your commands. This workflow persists data in `pcp.db`. Install copies the two source files. Edit your original sources and use a fresh database for the next install.
 
 - [Interface reference](../docs/applications/application-interface.md) explains the manifest, handler signatures, permissions and retries. The optional [editor schema](manifest.schema.json) checks structure. The CLI also checks operation references, types and Python handlers.
+- [PCP → Anything](../docs/applications/anything.md) connects JSON endpoints without custom code.
 - [Node administration](../docs/deployment/owner.md) covers the optional human login. Agents keep using GET links.
 - [Live collaboration](LIVE.md) gives separate prompts, expected observations and failure cases.
 - [Field report](../docs/field-studies/browser-pair-2026-12-21.md) includes a recorded run with independent browser observations and server receipts.

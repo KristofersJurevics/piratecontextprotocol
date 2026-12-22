@@ -1,17 +1,54 @@
 """Local catalog controls. User supplied Python can only be installed at the CLI."""
 
+import asyncio
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs
 from zipfile import ZipFile
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from pydantic import ValidationError
 
+from pcp.applications.anything import Endpoint
 from pcp.applications.loader import starter
 from pcp.storage import Storage
 
 
-def add_app_routes(api: FastAPI, store: Storage):
+def add_app_routes(api: FastAPI, store: Storage, *, demo: bool = False):
+    if not demo:
+
+        @api.post("/apps/anything")
+        async def connect(request: Request):
+            # Admin POST data is already validated and decoded into query_params by WebAdmin.
+            if request.scope.get("pcp_admin"):
+                data = request.query_params
+            else:
+                if request.headers.get("x-pcp-cockpit") != "1":
+                    raise HTTPException(403, "Use the local cockpit.")
+                body = bytearray()
+                async for chunk in request.stream():
+                    body.extend(chunk)
+                    if len(body) > 128 * 1024:
+                        raise HTTPException(413, "Request too large.")
+                if not body.isascii():
+                    raise HTTPException(400, "Expected URL-encoded form data.")
+                data = {k: v[0] for k, v in parse_qs(body.decode("ascii")).items()}
+            try:
+                endpoint = Endpoint.model_validate_json(data.get("draft", ""))
+                if data.get("action") == "inspect":
+                    return {"fields": await asyncio.to_thread(endpoint.inspect)}
+                if data.get("action") == "install":
+                    app = await asyncio.to_thread(store.applications.install_endpoint, endpoint)
+                    return {"id": app.id}
+                raise ValueError("Choose inspect or install.")
+            except ValidationError:
+                raise HTTPException(422, "Check the connection settings and field names.") from None
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
+            except OSError:
+                raise HTTPException(422, "Could not install this connection.") from None
+
     @api.get("/apps/starter")
     def download(app: str):
         try:

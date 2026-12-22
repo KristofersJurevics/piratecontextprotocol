@@ -235,7 +235,7 @@ def make_cockpit(
         return ws
 
     add_link_routes(api, store, cfg, workspace)
-    add_app_routes(api, store)
+    add_app_routes(api, store, demo=demo_keys is not None)
 
     @api.get("/state")
     def state(wid: int = 0):

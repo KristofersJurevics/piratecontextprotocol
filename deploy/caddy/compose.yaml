@@ -1,7 +1,7 @@
 name: pcp
 services:
   pcp:
-    image: pcp-server:0.5.3
+    image: pcp-server:0.5.4
     container_name: pcp-server
     user: "1000:1000"
     read_only: true
@@ -13,6 +13,7 @@ services:
     pids_limit: 64
     init: true
     environment:
+      PCP_ANYTHING_ORIGINS: "${PCP_ANYTHING_ORIGINS:-}"
       PCP_DB_PATH: /data/pcp.db
       PCP_PUBLIC_ORIGIN: https://pcp.example.com
       PCP_MOUNT_PREFIX: /pcp/0.4
@@ -28,7 +29,7 @@ services:
       PCP_X_ROBOTS_TAG: ""
     volumes:
       - "${PCP_DATA_DIR:-pcp-data}:/data"
-    networks: [private]
+    networks: [private, outbound]
     logging:
       driver: local
       options:
@@ -36,6 +37,7 @@ services:
         max-file: "2"
 
 networks:
+  outbound: {}
   private:
     name: pcp
     internal: true
