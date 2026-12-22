@@ -1,99 +1,4 @@
-// Form values stay typed. An unchecked optional filter is omitted from the MCP call.
-function parameterControl(p) {
-  const title = p.name + (p.required ? '' : ' (optional)')
-  const group = document.createElement('div')
-  group.className = 'mcp-parameter'
-  let read
-  if (p.type === 'array') {
-    const fieldset = document.createElement('fieldset')
-    const legend = document.createElement('legend')
-    legend.textContent = title
-    const options = document.createElement('div')
-    options.className = 'tools checks'
-    const choices = p.choices.map((value) => {
-      const label = document.createElement('label')
-      const box = document.createElement('input')
-      box.type = 'checkbox'
-      box.checked = p.default?.includes(value) ?? false
-      label.append(box, String(value))
-      options.append(label)
-      return { box, value }
-    })
-    fieldset.append(legend, options)
-    group.append(fieldset)
-    read = () => {
-      const values = choices.filter((c) => c.box.checked).map((c) => c.value)
-      const active = p.required || values.length
-      choices[0].box.setCustomValidity(
-        active && (values.length < p.minimum || values.length > p.maximum)
-          ? 'Select between ' + p.minimum + ' and ' + p.maximum + ' choices.'
-          : '',
-      )
-      return active ? values : undefined
-    }
-  } else {
-    const label = document.createElement('label')
-    label.textContent = title
-    const variants = p.variants || [p]
-    const kind = document.createElement('select')
-    const names = { string: 'Text', integer: 'Number', boolean: 'Yes / no' }
-    kind.setAttribute('aria-label', p.name + ' input type')
-    const controls = variants.map((v, i) => {
-      kind.add(new Option(names[v.type], String(i)))
-      const options = v.choices.length ? v.choices : v.type === 'boolean' ? [true, false] : []
-      const input = document.createElement(options.length ? 'select' : 'input')
-      if (options.length) {
-        input.add(new Option(p.required ? 'Choose a value' : 'Omit', ''))
-        for (const value of options) input.add(new Option(String(value), String(value)))
-      } else if (v.type === 'integer') {
-        input.type = 'number'
-        input.step = '1'
-        input.min = String(Math.max(v.minimum ?? Number.MIN_SAFE_INTEGER, Number.MIN_SAFE_INTEGER))
-        input.max = String(Math.min(v.maximum ?? Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER))
-      } else {
-        if (v.minLength != null) input.minLength = Math.min(131072, v.minLength)
-        if (v.maxLength != null) input.maxLength = Math.min(131072, v.maxLength)
-      }
-      if (p.default !== undefined && typeof p.default === (v.type === 'integer' ? 'number' : v.type)) {
-        input.value = String(p.default)
-        kind.value = String(i)
-      }
-      return input
-    })
-    const sync = () => {
-      controls.forEach((input, i) => {
-        const active = kind.selectedIndex === i
-        input.disabled = !active
-        input.required = active && p.required
-      })
-      label.replaceChildren(title, controls[kind.selectedIndex])
-    }
-    sync()
-    if (variants.length > 1) {
-      group.classList.add('mcp-choice')
-      kind.oninput = sync
-      group.append(kind)
-    }
-    group.prepend(label)
-    read = () => {
-      const i = kind.selectedIndex,
-        value = controls[i].value
-      if (value === '') return undefined
-      return variants[i].type === 'integer'
-        ? Number(value)
-        : variants[i].type === 'boolean'
-          ? value === 'true'
-          : value
-    }
-  }
-  if (p.description) {
-    const detail = document.createElement('small')
-    detail.className = 'sub'
-    detail.textContent = p.description
-    group.append(detail)
-  }
-  return { name: p.name, group, read }
-}
+import { inputs } from './mcp-inputs.js'
 
 // Only the owner can contact MCP. Agent-facing applications contain fixed data.
 export function mcp({ view, api, esc, refresh, share, installed }) {
@@ -108,8 +13,11 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
         <label>Bearer token<input name="token" type="password" maxlength="4096" autocomplete="off" placeholder="Token for this server only"></label>
         <p class="sub">Sent to the selected server via your PCP node. Keep secrets out of the endpoint URL.</p>
       </details>
-      <div class="tools"><button class="btn hot" id="discover-mcp">Discover tools</button>
-        <button type="button" class="quiet" id="example-mcp">Try offline sample ↗</button></div>
+      <div class="tools"><button class="btn hot" id="discover-mcp">Discover tools</button></div>
+      <div class="mcp-examples">
+        <label>Offline example<select id="sample-case"><option value="inventory">Inventory · Single result</option><option value="library">Library · Repeated records</option><option value="sensors">Sensors · Nested inputs</option></select></label>
+        <button type="button" class="quiet" id="example-mcp">Try offline sample ↗</button>
+      </div>
       <div role="alert" class="error"></div>
     </form>
     <div class="bar" id="mcp-catalog" hidden>
@@ -169,8 +77,8 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
     reset()
   }
   example.onclick = () => {
-    form.reset()
-    form.elements.endpoint.value = 'sample:inventory'
+    form.elements.token.value = ''
+    form.elements.endpoint.value = 'sample:' + find('#sample-case').value
     form.requestSubmit()
   }
   search.oninput = () => {
@@ -201,12 +109,32 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
         row.disabled = !!tool.blocked
         row.innerHTML = `<span><b>${esc(tool.name)}</b><small>${esc(tool.description)}</small>${tool.blocked ? '<small>' + esc(tool.blocked) + '</small>' : ''}</span>
           <span class="tag ${tool.blocked ? '' : 'read'}">${tool.blocked ? 'Unavailable' : 'Review →'}</span>`
-        row.onclick = () => {
+        const tag = row.querySelector('.tag')
+        tool.setSaved = (saved) => {
+          tool.saved = saved
+          tag.textContent = saved ? 'Saved →' : 'Review →'
+        }
+        if (tool.saved) tool.setSaved(true)
+        row.onclick = async () => {
           for (const node of list.children) node.setAttribute('aria-pressed', String(node === row))
           discard(capture)
           capture = null
           editor.oninput = null
-          choose(tool, source)
+          const id = ++generation
+          error.textContent = ''
+          let profile
+          if (tool.saved) {
+            editor.textContent = 'Loading mapping…'
+            try {
+              const response = await send('load', { review, name: tool.name })
+              if (id !== generation || !panel.isConnected) return
+              profile = response.profile
+            } catch (ex) {
+              if (id === generation) error.textContent = ex.message
+              return
+            }
+          }
+          choose(tool, source, profile)
           if (matchMedia('(max-width:860px)').matches) editor.scrollIntoView({ block: 'start' })
         }
         list.append(row)
@@ -220,11 +148,14 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
       }
     }
   }
-  function choose(tool, source) {
+  function choose(tool, source, saved) {
+    const profile = saved?.stale ? null : saved
     editor.innerHTML = `<div class="head"><h2>Review inputs</h2><span class="tag read">Run once</span></div>
       <form class="bar">
         <p><b>${esc(tool.name)}</b> · ${esc(source.url)}</p>
         <p class="sub">${esc(tool.description)}</p>
+        ${saved ? `<div class="mcp-notice"><p>${saved.stale ? 'The tool definition changed. Review a new mapping.' : 'Saved mapping loaded. Test values and hidden inputs need to be supplied again.'}</p><button type="button" class="quiet" id="mcp-forget">Delete mapping</button></div>` : ''}
+        ${tool.parameters.length ? '<div><h3>Input mapping</h3><p class="sub">Test caller inputs here. The link only reads the captured result.</p></div>' : ''}
         <div class="flow" id="mcp-args"></div>
         <pre id="mcp-request"></pre>
         <p class="sub">This server describes the tool as read only. Check the source and inputs before you continue.</p>
@@ -235,27 +166,55 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
     const run = find('#run-mcp'),
       approve = find('#mcp-approve'),
       args = find('#mcp-args')
-    const fields = tool.parameters.map(parameterControl)
-    for (const field of fields) args.append(field.group)
-    const values = () =>
-      Object.fromEntries(fields.map((f) => [f.name, f.read()]).filter(([, v]) => v !== undefined))
-    args.hidden = !fields.length
+    if (saved)
+      find('#mcp-forget').onclick = async () => {
+        if (!window.confirm('Delete this saved mapping? Existing snapshots will stay available.')) return
+        try {
+          const id = generation
+          await send('forget', { review, name: tool.name })
+          if (id === generation) {
+            tool.setSaved(false)
+            choose(tool, source)
+          }
+        } catch (ex) {
+          error.textContent = ex.message
+        }
+      }
+    const values = inputs(args, tool.parameters, profile)
+    const validate = () => {
+      try {
+        const { preview, ...draft } = values()
+        find('#mcp-request').textContent = JSON.stringify(
+          { name: tool.name, arguments: tool.parameters[0]?.whole ? preview.arguments : preview },
+          null,
+          2,
+        )
+        return draft
+      } catch (ex) {
+        find('#mcp-request').textContent = ex.message
+        return null
+      }
+    }
     args.oninput = () => {
       approve.checked = false
       run.disabled = true
-      find('#mcp-request').textContent = JSON.stringify({ name: tool.name, arguments: values() }, null, 2)
+      approve.disabled = !validate()
     }
     args.oninput()
     approve.onchange = () => {
-      run.disabled = !approve.checked
+      run.disabled = !approve.checked || !validate()
     }
     editor.querySelector('form').onsubmit = async (e) => {
       e.preventDefault()
       if (!review || run.disabled || !approve.checked) return
       const id = generation
-      const draft = { ...source, review, name: tool.name, arguments: values(), confirmed: true }
+      const evaluated = validate()
+      if (!evaluated) return
+      const draft = { ...source, review, name: tool.name, ...evaluated, confirmed: true }
       review = null
-      const active = [...panel.querySelectorAll('input:enabled,button:enabled,select:enabled')]
+      const active = [
+        ...panel.querySelectorAll('input:enabled,button:enabled,select:enabled,textarea:enabled'),
+      ]
       for (const el of active) el.disabled = true
       run.textContent = 'Reading…'
       try {
@@ -266,7 +225,7 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
         }
         review = result.review
         capture = result.capture
-        if (result.fields.length) projection(tool, result)
+        if (result.fields.length) projection(tool, result, profile)
         else
           editor.innerHTML =
             '<div class="head"><h2>No results</h2></div><p class="bar">This read returned an empty list or object. Choose a tool to try other inputs.</p>'
@@ -283,7 +242,7 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
       }
     }
   }
-  function projection(tool, result) {
+  function projection(tool, result, profile) {
     const unique = (base, used) => {
       const clean = String(base)
         .toLowerCase()
@@ -296,12 +255,14 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
       used.add(name)
       return name
     }
-    const app = unique(tool.name.replace(/^get[_.-]/, ''), new Set(installed))
+    const app = unique(profile?.id || tool.name.replace(/^get[_.-]/, ''), new Set(installed))
     editor.innerHTML = `<div class="head"><h2>Map result fields</h2><span class="badge" id="mapped"></span></div>
       <div class="flow bar">
         <p class="sub">${esc(tool.name)} · ${esc(result.observed)}<br>Check the values to share. Edit their public names on the right.</p>
         ${result.truncated ? '<p class="sub">Only the first ' + result.fields.length + ' fields are shown. Narrow your request to see later fields.</p>' : ''}
+        <p id="mcp-restore" class="sub" hidden></p>
         <div class="mcp-field-bar">
+          <div class="mcp-views" hidden><div class="switches"><button type="button" id="mcp-individual" aria-pressed="true">Fields</button><button type="button" id="mcp-columns" aria-pressed="false">Columns</button></div><p class="sub">[*] selects one field across all rows. Missing values appear as null.</p></div>
           <div class="mcp-field-filter"><select id="field-group" aria-label="Field group"><option value="">All groups</option></select>
             <input id="field-filter" type="search" aria-label="Filter result fields" placeholder="Filter by field name"></div>
           <div class="tools"><button class="quiet" id="select-mcp">Select all</button>
@@ -313,6 +274,11 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
         <div class="builder-pair"><label>Application name<input id="mcp-name" maxlength="80"></label>
         <label>Application ID<input id="mcp-id" maxlength="32" value="${esc(app)}"></label></div>
         <h3>Agent preview</h3><pre id="mcp-preview"></pre>
+        <div class="mcp-notice"><h3>Reusable mapping</h3>
+          <p>Save the field paths, names and fixed or default inputs on this node. Keep secrets in Hidden. Tokens, caller inputs and results stay out of the mapping.</p>
+          <button type="button" class="quiet" id="mcp-save-mapping">${profile ? 'Update mapping' : 'Save mapping'}</button>
+          <span id="mapping-state" role="status"></span>
+        </div>
         <p class="sub">Create application saves only the mapped fields on this PCP node and opens the link builder. Remove the app to delete its saved snapshot.</p>
         <div class="tools"><button class="btn hot" id="save-mcp">Create application</button>
           ${share ? '<button class="btn" id="temporary-mcp">Temporary link</button>' : ''}
@@ -326,26 +292,47 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
     const save = find('#save-mcp'),
       temp = find('#temporary-mcp'),
       message = editor.querySelector('.error')
-    title.value = app.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())
-    const used = new Set()
+    title.value = profile?.name || app.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())
+    const paths = new Map(
+      Object.entries(profile?.outputs || {}).map(([k, path]) => [JSON.stringify(path), k]),
+    )
+    const used = new Set(paths.values())
+    const all = [...result.fields, ...(result.columns || [])]
+    let asColumns = false
     const counts = new Map()
     for (const { path } of result.fields) {
       const key = path.at(-1)
       counts.set(key, (counts.get(key) || 0) + 1)
     }
-    const rows = result.fields.map(({ path, value }, index) => {
+    const rows = all.map(({ path, value }, index) => {
       const caption =
         path
           .map((k, n) =>
-            typeof k === 'number'
-              ? '[' + k + ']'
-              : /^[a-zA-Z_]\w*$/.test(k)
-                ? (n ? '.' : '') + k
-                : '[' + JSON.stringify(k) + ']',
+            k === null
+              ? '[*]'
+              : typeof k === 'number'
+                ? '[' + k + ']'
+                : /^[a-zA-Z_]\w*$/.test(k)
+                  ? (n ? '.' : '') + k
+                  : '[' + JSON.stringify(k) + ']',
           )
           .join('') || 'text'
-      const base = counts.get(path.at(-1)) > 1 ? path.join('_') : (path.at(-1) ?? 'text')
-      return { index, caption, group: path[0], value, selected: false, name: unique(base, used) }
+      const column = index >= result.fields.length
+      const base = column
+        ? path.filter((k) => k !== null).join('_') || 'values'
+        : counts.get(path.at(-1)) > 1
+          ? path.join('_')
+          : (path.at(-1) ?? 'text')
+      const restored = paths.get(JSON.stringify(path))
+      return {
+        index,
+        caption,
+        group: path[0],
+        value,
+        column,
+        selected: !!restored,
+        name: restored || unique(base, used),
+      }
     })
     const picker = find('#mcp-fields'),
       filter = find('#field-filter'),
@@ -359,6 +346,18 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
       if (typeof row.group === 'string') totals.set(row.group, (totals.get(row.group) || 0) + 1)
     for (const [key, n] of totals) if (n > 1) group.add(new Option(key + ' (' + n + ')', key))
     group.hidden = group.options.length === 1
+    const fieldTab = find('#mcp-individual'),
+      columnTab = find('#mcp-columns')
+    find('.mcp-views').hidden = !result.columns?.length
+    asColumns = rows.some((r) => r.selected && r.column)
+    const missing = paths.size - rows.filter((r) => r.selected).length
+    const notice = find('#mcp-restore')
+    if (missing || result.columnsLimited) {
+      notice.hidden = false
+      notice.textContent =
+        (missing ? missing + ' saved paths are missing. Review the selection. ' : '') +
+        (result.columnsLimited ? 'Some columns exceed the projection limit. Narrow the request.' : '')
+    }
     let filtered = rows,
       page = 0
     const pageSize = 128
@@ -392,10 +391,23 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
       find('#mcp-position').textContent =
         start + 1 + '–' + Math.min(start + pageSize, filtered.length) + ' of ' + filtered.length
     }
+    function switchView(column) {
+      asColumns = column
+      group.value = filter.value = ''
+      refine()
+      update()
+    }
+    fieldTab.onclick = () => switchView(false)
+    columnTab.onclick = () => switchView(true)
     function refine() {
+      fieldTab.setAttribute('aria-pressed', String(!asColumns))
+      columnTab.setAttribute('aria-pressed', String(asColumns))
       const query = filter.value.trim().toLowerCase()
       filtered = rows.filter(
-        (r) => (!group.value || r.group === group.value) && r.caption.toLowerCase().includes(query),
+        (r) =>
+          r.column === asColumns &&
+          (!group.value || r.group === group.value) &&
+          r.caption.toLowerCase().includes(query),
       )
       const limited = group.value || query
       selectAll.textContent = limited ? 'Select matches (' + filtered.length + ')' : 'Select all'
@@ -413,6 +425,7 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
     }
     filter.oninput = group.oninput = refine
     function bulk(selected) {
+      find('#mapping-state').textContent = ''
       for (const row of filtered) row.selected = selected
       renderPage()
       update()
@@ -437,7 +450,9 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
           fields: values,
         }),
       ).length
-      find('#mapped').textContent = names.length + ' / ' + rows.length + ' selected'
+      const count = checked.filter((r) => r.column === asColumns).length
+      find('#mapped').textContent =
+        count + ' / ' + (asColumns ? result.columns.length : result.fields.length) + ' selected'
       const hidden = checked.length - filtered.filter((r) => r.selected).length
       find('#mcp-selection').textContent =
         (hidden ? hidden + ' selected outside this filter · ' : '') + (bytes / 1024).toFixed(1) + ' / 32 KiB'
@@ -448,20 +463,45 @@ export function mcp({ view, api, esc, refresh, share, installed }) {
           ].join('\n')
         : 'Select at least one result field.'
       message.textContent =
-        bytes > 32768
-          ? 'This selection exceeds 32 KiB. Choose fewer fields.'
-          : names.some((n) => !valid(n)) || new Set(names).size !== names.length
-            ? 'Use distinct lowercase field names starting with a letter.'
-            : !valid(alias.value) || !title.value.trim()
-              ? 'Enter a name and a valid identifier.'
-              : installed.includes(alias.value)
-                ? 'Choose an unused application ID.'
-                : ''
+        names.length > 2048
+          ? 'Select up to 2,048 fields and columns.'
+          : bytes > 32768
+            ? 'This selection exceeds 32 KiB. Choose fewer fields.'
+            : names.some((n) => !valid(n)) || new Set(names).size !== names.length
+              ? 'Use distinct lowercase field names starting with a letter.'
+              : !valid(alias.value) || !title.value.trim()
+                ? 'Enter a name and a valid identifier.'
+                : installed.includes(alias.value)
+                  ? 'Choose an unused application ID.'
+                  : ''
       save.disabled = !names.length || !!message.textContent
+      find('#mcp-save-mapping').disabled = save.disabled
       if (temp) temp.disabled = save.disabled
       return { fields, json }
     }
-    editor.oninput = update
+    editor.oninput = () => {
+      find('#mapping-state').textContent = ''
+      update()
+    }
+    const saveMapping = find('#mcp-save-mapping')
+    saveMapping.onclick = async () => {
+      const { fields } = update()
+      if (saveMapping.disabled || !capture) return
+      const id = generation
+      const enabled = [...panel.querySelectorAll('button:enabled,input:enabled,select:enabled')]
+      for (const el of enabled) el.disabled = true
+      try {
+        await send('save_mapping', { capture, fields, name: title.value.trim(), id: alias.value })
+        if (id !== generation || !panel.isConnected) return
+        tool.setSaved(true)
+        saveMapping.textContent = 'Update mapping'
+        find('#mapping-state').textContent = 'Saved on this node.'
+      } catch (ex) {
+        message.textContent = ex.message
+      } finally {
+        for (const el of enabled) el.disabled = false
+      }
+    }
     update()
     save.onclick = async () => {
       const { fields } = update()

@@ -2,7 +2,7 @@
 
 import json
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 from .manifest import identifier, parse_manifest
 from .runtime import LocalApplication
@@ -15,7 +15,19 @@ class Snapshot(BaseModel):
     id: str
     name: str = Field(min_length=1, max_length=80)
     observed: str = Field(pattern=r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
-    fields: dict[str, str | int | float | bool | None] = Field(min_length=1, max_length=MAX_FIELDS)
+    fields: dict[str, JsonValue] = Field(min_length=1, max_length=MAX_FIELDS)
+
+    @field_validator("fields")
+    @classmethod
+    def scalar_values(cls, fields):
+        def safe(value):
+            if isinstance(value, dict):
+                return False
+            return not isinstance(value, list) or all(safe(item) for item in value)
+
+        if not all(safe(value) for value in fields.values()):
+            raise ValueError("Choose individual fields or scalar columns.")
+        return fields
 
     def declaration(self):
         op = identifier(self.id) + "/read"

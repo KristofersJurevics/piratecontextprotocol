@@ -1,5 +1,12 @@
 // Explanations stay in the owner UI and never enter an agent's response.
 const hints = {
+  'offline example':
+    'Pick an example, then click Try offline sample. Library shows columns. Sensors shows lists, objects, dates and JSON.',
+  'input mapping':
+    'Fixed keeps the owner’s value. Agent input uses a test value. Default allows a caller override. Hidden stays owner-only. Each rule covers the entire top-level input, including nested fields.',
+  'reusable mapping':
+    'Save one template per server and tool. On your next visit, reconnect and choose the tool to restore it. Read again before sharing. Deleting the template leaves earlier snapshots unchanged.',
+
   'connect an mcp server':
     'MCP is a way for software to offer tools. Paste the address of a server you trust, or try the offline example.',
   'mcp endpoint':

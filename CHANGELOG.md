@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.7
+
+- Build forms from nested MCP schemas with lists, choices, dates, decimal values and JSON inputs.
+- Save input rules and result paths for a later owner-approved read. Select a whole column with `[*]` and keep missing values aligned.
+- Try the Library and Sensors examples offline. Agent links continue to read fixed snapshots.
+
 ## 0.5.6
 
 - Discover tools from a Streamable HTTP MCP server in **Applications → PCP → MCP**. Review a read, run it once and choose which result fields to share.

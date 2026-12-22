@@ -48,7 +48,7 @@ Manage applications, create agent links and control access from one [dashboard](
 
 ### Connect an MCP server
 
-Choose **Applications → PCP → MCP** to discover tools. Run a trusted read once and select the fields your agent can see, individually or by group. [Try the offline sample](docs/applications/mcp.md).
+Choose **Applications → PCP → MCP** to discover tools and build a form from their input schemas. Run a trusted read once, select fields or whole columns such as `items[*].title`, and save the mapping for reuse. [Try the offline examples](docs/applications/mcp.md).
 
 ### Share files from your device
 
@@ -88,7 +88,7 @@ The owner decides what a link permits and can revoke it at any time. The agent o
 | State | A versioned workspace persists across requests | [Stateless requests](https://modelcontextprotocol.io/specification/2026-07-28/basic#statelessness) can reference stored application state by ID |
 | Writes | Atomic local batches, dry runs, version checks and receipts for retries | Each tool defines its transaction and retry guarantees |
 
-Based on [PCP 0.5 Revision 4](https://pcp.cx/try/spec.html) with server 0.5.6 and the [MCP specification of 28 July 2026](https://modelcontextprotocol.io/specification/2026-07-28).
+Based on [PCP 0.5 Revision 4](https://pcp.cx/try/spec.html) with server 0.5.7 and the [MCP specification of 28 July 2026](https://modelcontextprotocol.io/specification/2026-07-28).
 
 ### Can PCP act as “ngrok for MCP”?
 
@@ -103,7 +103,7 @@ We built Pirate Context Protocol on the web so you can choose which data and act
 ## Implementation status
 
 [![Server release v0.5.4](assets/release.svg)](https://github.com/thom-heinrich/piratecontextprotocol/releases/tag/v0.5.4)
-[![Download the Python wheel](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.6-py3-none-any.whl)
+[![Download the Python wheel](assets/download.svg)](https://pcp.cx/try/pcp_server-0.5.7-py3-none-any.whl)
 
 The **PCP Reference Server & Application Host** supports PCP 0.5 Basic, the full [NBL 0.1 standard library](https://pcp.cx/try/nbl.html) and PCP 0.4 compatibility. The [application interface](docs/applications/application-interface.md) lets you add operations with a YAML manifest and a Python handler.
 

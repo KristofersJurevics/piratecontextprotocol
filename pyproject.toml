@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pcp-server"
-version = "0.5.6"
+version = "0.5.7"
 description = "PCP Reference Server & Application Host for PCP 0.5 Basic, NBL 0.1 and PCP 0.4 compatibility"
 readme = "README.md"
 license = "MIT"
