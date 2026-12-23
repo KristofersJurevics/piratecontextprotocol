@@ -134,6 +134,56 @@ def test_f02_qualified_ref_and_bare_local(pair):
     assert db.get_workspace_version(ws.id) == remote.get_workspace_version(other.id) == 1
 
 
+def test_f02_qualified_task_and_board_post(pair):
+    db, ws, c, base, remote, other, _, contact, calls = pair
+    peer_config = Settings(db_path=remote.db_path, mount_prefix="/pcp/0.4")
+    with TestClient(create_app(peer_config, storage=remote), headers=MD) as peer:
+        for workspace_db, workspace, client in ((db, ws, c), (remote, other, peer)):
+            writer, _ = grant(workspace_db, workspace, WRITE)
+            program = f"task/add/{workspace.slug}-task/--/dd/post/{workspace.slug}-post"
+            assert client.get(writer + "/n/" + generate_nonce() + "/b/" + program).status_code == 200
+        assert peer.get(writer + "/n/" + generate_nonce() + "/b/task/done/1/--/dd/claim/1").status_code == 200
+
+    reader, _ = grant(
+        remote,
+        other,
+        READ,
+        scope=GrantScope(allowed_task_ids=frozenset({1}), allowed_dd_ids=frozenset({1})),
+    )
+    db.set_workspace_config(
+        ws.id, {"lp": profile("blue", contacts=[contact | {"entry": "https://green.example" + reader}])}
+    )
+    versions = db.get_workspace_version(ws.id), remote.get_workspace_version(other.id)
+
+    def resolve(ref):
+        response = c.get(base + "/lp/resolve/" + ref)
+        assert response.status_code == 200
+        return json.loads(
+            next(
+                line.removeprefix("OBJECT: ")
+                for line in response.text.splitlines()
+                if line.startswith("OBJECT: ")
+            )
+        )
+
+    cases = [("task.1", "task", "DONE"), ("dd.1", "post", "CLAIMED")]
+    for ref, content, _ in cases:
+        for prefix in ("", "blue:"):
+            obj = resolve(prefix + ref)
+            assert obj["text"] == f"blue-{content}"
+            assert obj["status"] == "OPEN"
+            assert obj["revision"] == 1
+    assert not calls
+
+    for ref, content, status in cases:
+        obj = resolve("green:" + ref)
+        assert obj["text"] == f"green-{content}"
+        assert obj["status"] == status
+        assert obj["revision"] == 2
+    assert db.get_workspace_version(ws.id) == versions[0]
+    assert remote.get_workspace_version(other.id) == versions[1]
+
+
 def test_f03_conflict_no_remote_request_and_no_local_write(pair):
     db, ws, c, base, _, _, _, contact, calls = pair
     duplicate = contact | {"node": "green-alt"}
